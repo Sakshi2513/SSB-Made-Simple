@@ -40,7 +40,7 @@ export default function NoticesAdmin() {
         <form onSubmit={post} className="space-y-3.5">
           <Field label="Title"><input required className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
           <Field label="Message"><textarea required rows={4} className={inputCls} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
-          <Field label="Link (optional)" hint="For example /practice-tests or /blog"><input className={inputCls} value={link} onChange={(e) => setLink(e.target.value)} /></Field>
+          <Field label="Link (optional)" hint="For example /downloads or /blog"><input className={inputCls} value={link} onChange={(e) => setLink(e.target.value)} /></Field>
           <button disabled={busy} className={goldBtn}><Send size={16} /> Post notice</button>
           <Status msg={msg} />
           <p className="text-xs text-[#6b7589]">To also send a phone push alert, use Firebase Console, Messaging, New campaign.</p>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, Sparkles, Timer } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import { ssbStages, getStage } from "@/content/ssbStages";
 import { gtoTasks } from "@/content/gtoTasks";
 import TaskVisual from "@/components/TaskVisual";
@@ -23,7 +23,6 @@ const dayMeta: Record<string, { c: string; fg: string }> = {
   "Day 3-4": { c: "#4a7a2e", fg: "#fff" },
 };
 
-const practiceType: Record<string, string> = { oir: "oir", wat: "wat", srt: "srt", tat: "tat" };
 
 export default async function StagePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -34,7 +33,6 @@ export default async function StagePage({ params }: { params: Promise<{ slug: st
   const idx = ssbStages.findIndex((s) => s.slug === slug);
   const prev = ssbStages[(idx - 1 + ssbStages.length) % ssbStages.length];
   const next = ssbStages[(idx + 1) % ssbStages.length];
-  const practiceHref = practiceType[slug] ? `/practice-tests/${practiceType[slug]}` : "/practice-tests";
   const topic = slug === "personal-interview" ? "Interview" : slug.toUpperCase();
   const name = stage.title.split(": ")[1] ?? stage.title;
 
@@ -68,8 +66,8 @@ export default async function StagePage({ params }: { params: Promise<{ slug: st
             ))}
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={practiceHref} className="btn-gold btn-shine !px-7 !py-3.5">
-              <Timer size={18} /> Practice This Task
+            <Link href={`/downloads?topic=${topic}`} className="btn-gold btn-shine !px-7 !py-3.5">
+              Free {stage.short} Files
             </Link>
             <Link href="/ssb-tasks" className="btn-ghost !px-7 !py-3.5">
               <ArrowLeft size={18} /> All Tasks
@@ -173,15 +171,6 @@ export default async function StagePage({ params }: { params: Promise<{ slug: st
                 <span key={o} className="rounded-xl bg-[#0c2556] px-4 py-2 text-sm font-bold text-white">{o}</span>
               ))}
             </div>
-          </div>
-
-          {/* Practice band */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-gradient-to-br from-[#171b24] to-[#2b3140] p-7 text-white">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-gold">Practice</p>
-              <p className="mt-1 text-xl font-black">Try {stage.short} Under A Timer</p>
-            </div>
-            <Link href={practiceHref} className="btn-gold btn-shine !px-7 !py-3.5">Start Practice</Link>
           </div>
 
           {/* Related material for this task */}

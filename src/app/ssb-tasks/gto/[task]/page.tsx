@@ -52,7 +52,7 @@ export default async function GTOTaskPage({ params }: { params: Promise<{ task: 
             <Link href="/ssb-tasks/gto" className="btn-ghost !px-7 !py-3.5">
               <ArrowLeft size={18} /> All GTO Tasks
             </Link>
-            <Link href="/practice-tests" className="btn-gold btn-shine !px-7 !py-3.5">Practice Tests</Link>
+            <Link href="/downloads?topic=GTO" className="btn-gold btn-shine !px-7 !py-3.5">GTO Downloads</Link>
           </div>
         </div>
         <div className="tristripe" />

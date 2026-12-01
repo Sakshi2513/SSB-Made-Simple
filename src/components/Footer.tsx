@@ -10,7 +10,6 @@ const cols = [
     links: [
       { href: "/ssb-tasks", label: "SSB Tasks" },
       { href: "/study-material", label: "Study Material" },
-      { href: "/practice-tests", label: "Practice Tests" },
       { href: "/downloads", label: "Downloads" },
     ],
   },

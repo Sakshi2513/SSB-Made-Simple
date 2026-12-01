@@ -22,7 +22,6 @@ export const navLinks = [
   { href: "/ssb-tasks", label: "SSB Tasks" },
   { href: "/study-material", label: "Study Material" },
   { href: "/downloads", label: "Downloads" },
-  { href: "/practice-tests", label: "Practice Tests" },
   { href: "/book", label: "Book" },
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
@@ -32,7 +31,7 @@ export const navLinks = [
 export const mobileTabs = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/ssb-tasks", label: "Tasks", icon: "target" },
-  { href: "/practice-tests", label: "Tests", icon: "clipboard" },
+  { href: "/downloads", label: "Files", icon: "clipboard" },
   { href: "/notifications", label: "Alerts", icon: "bell" },
   { href: "/login", label: "Account", icon: "user" },
 ] as const;

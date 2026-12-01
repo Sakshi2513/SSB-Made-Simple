@@ -110,7 +110,7 @@ export default function NotificationsList() {
           <h2 className="font-display text-xl font-semibold">Post a notice (admin)</h2>
           <input required placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} className={field} />
           <textarea required rows={3} placeholder="Message" value={body} onChange={(e) => setBody(e.target.value)} className={field} />
-          <input placeholder="Optional link, e.g. /practice-tests" value={link} onChange={(e) => setLink(e.target.value)} className={field} />
+          <input placeholder="Optional link, e.g. /downloads" value={link} onChange={(e) => setLink(e.target.value)} className={field} />
           <button disabled={posting} className="btn-gold disabled:opacity-60">{posting ? "Posting..." : "Post notice"}</button>
           {formMsg && <p className="text-sm text-muted" role="status">{formMsg}</p>}
           <p className="text-xs text-muted">To also send a push alert, use Firebase Console, Messaging, New campaign.</p>

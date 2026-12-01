@@ -105,7 +105,7 @@ export default function SSBProcessPage() {
             </ul>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/ssb-tasks" className="btn-gold btn-shine !px-7 !py-3.5">Explore The Eight Tasks</Link>
-              <Link href="/practice-tests" className="btn-ghost !px-7 !py-3.5">Practice Tests</Link>
+              <Link href="/downloads" className="btn-ghost !px-7 !py-3.5">Free Downloads</Link>
             </div>
           </div>
         </div>
@@ -183,7 +183,7 @@ export default function SSBProcessPage() {
               <p className="mt-1 text-sm text-white/70">Schedules can vary slightly by board. Always follow your call letter.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/practice-tests" className="btn-gold btn-shine">Practice Tests</Link>
+              <Link href="/study-material" className="btn-gold btn-shine">Study Material</Link>
               <Link href="/ssb-tasks" className="btn-ghost">All Eight Tasks</Link>
             </div>
           </div>

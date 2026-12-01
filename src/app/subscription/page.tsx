@@ -15,7 +15,7 @@ const wa = (text: string) => `https://wa.me/${siteConfig.contact.whatsapp}?text=
 
 
 
-const free = ["Free PDF library", "Blog and study guides", "Practice tests with a free login"];
+const free = ["Free PDF library", "Blog and study guides", "Free downloads with a free login"];
 
 const access = (d: number) => (d > 0 ? `${d} days access` : "Lifetime access");
 

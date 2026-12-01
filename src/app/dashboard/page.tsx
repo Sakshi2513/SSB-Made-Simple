@@ -8,7 +8,6 @@ import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebase";
 import PageHero from "@/components/PageHero";
 import PiqCountdown from "@/components/piq/PiqCountdown";
-import RecentResults from "@/components/RecentResults";
 
 type Profile = { name?: string; targetExam?: string };
 
@@ -45,11 +44,9 @@ export default function DashboardPage() {
           <p className="text-sm text-muted">Target exam: {profile?.targetExam || "Not set"}</p>
         </div>
         <div className="card">
-          <h2 className="font-display text-xl font-semibold">Progress</h2>
-          <div className="mt-2">
-            <RecentResults uid={user.uid} />
-          </div>
-          <Link href="/practice-tests" className="btn-primary mt-3">Practice Tests</Link>
+          <h2 className="font-display text-xl font-semibold">Free downloads</h2>
+          <p className="mt-2 text-sm text-muted">Sample PDFs and slides for every SSB test.</p>
+          <Link href="/downloads" className="btn-primary mt-3">Open downloads</Link>
         </div>
         <div className="card">
           <h2 className="font-display text-xl font-semibold">My Library</h2>

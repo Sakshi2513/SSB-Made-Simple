@@ -46,7 +46,7 @@ export default function SSBTasksPage() {
             </ul>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/practice-tests" className="btn-gold btn-shine !px-7 !py-3.5">Take A Practice Test</Link>
+              <Link href="/study-material" className="btn-gold btn-shine !px-7 !py-3.5">Study Material</Link>
               <Link href="/ssb-process" className="btn-ghost !px-7 !py-3.5">How The Board Works</Link>
             </div>
           </div>
@@ -72,12 +72,12 @@ export default function SSBTasksPage() {
               <ArrowRight className="shrink-0 text-gold transition group-hover:translate-x-1" />
             </Link>
             <Link
-              href="/practice-tests"
+              href="/downloads"
               className="group flex items-center justify-between gap-4 rounded-3xl bg-gradient-to-br from-[#ffe985] to-[#ffc800] p-7 text-[#0c2556] transition hover:-translate-y-1"
             >
               <span>
-                <span className="block text-xs font-bold uppercase tracking-[0.2em]">Put It Into Practice</span>
-                <span className="mt-1 block text-2xl font-black">Try A Timed Practice Test</span>
+                <span className="block text-xs font-bold uppercase tracking-[0.2em]">Start With Free Files</span>
+                <span className="mt-1 block text-2xl font-black">Browse The Free Downloads</span>
               </span>
               <ArrowRight className="shrink-0 transition group-hover:translate-x-1" />
             </Link>
