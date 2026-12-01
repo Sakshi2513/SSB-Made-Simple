@@ -105,46 +105,68 @@ export default async function PaidMaterial() {
         </ul>
 
         {/* Service guides, sold separately from the topic packs */}
-        <p id="guides" className="mb-3 mt-8 scroll-mt-28 text-sm font-extrabold uppercase tracking-wider text-[#4d5b76]">Or buy a service guide <span className="ml-1 font-semibold normal-case tracking-normal text-[#6b7589]">· {UPDATED}</span></p>
-        <ul className="grid gap-4 md:grid-cols-2">
-          {books.map((b) => {
-            const p = products.find((x) => x.id === b.product)?.price ?? 59;
-            return (
-              <li key={b.slug} className={`${card} relative flex items-center gap-4 overflow-hidden p-4 pl-5`}>
-                <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: b.accent }} />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/books/${b.slug}/thumb.webp`} alt={`${b.title} cover`} width={72} height={102} loading="lazy" className="h-[102px] w-[72px] shrink-0 rounded-[5px] object-cover shadow-[0_10px_20px_-8px_rgba(12,37,86,0.55)] ring-1 ring-black/10" />
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-base font-black leading-tight text-[#0c2556]">{b.title}</h3>
-                  <p className="mt-0.5 text-xs font-semibold text-[#6b7589]">{b.pages} pages · 90 days access</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <span className="text-2xl font-black text-[#0c2556]">₹{p}</span>
-                    <BuyButton productId={b.product} label="Buy" price={p} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0c2556] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#143a82]" />
-                    <Link href="/books" className="text-xs font-bold text-[#1c4cb0] hover:underline">Read 8 pages free</Link>
+        <div id="guides" className="mt-10 scroll-mt-28 overflow-hidden rounded-3xl border border-[#f0e2b4] bg-gradient-to-br from-[#fff6d8] via-[#fffbee] to-white p-5 md:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#9a6b00]">Service guides</p>
+              <h3 className="mt-1 text-xl font-black text-[#0c2556] md:text-2xl">Army, Navy and Air Force, one guide each</h3>
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#3d6b24]/25 bg-[#e4f1dc] px-3.5 py-1.5 text-xs font-extrabold text-[#3d6b24]"><Check size={14} strokeWidth={3} /> {UPDATED}</span>
+          </div>
+
+          <ul className="mt-5 grid gap-4 md:grid-cols-3">
+            {books.map((b) => {
+              const p = products.find((x) => x.id === b.product)?.price ?? 59;
+              return (
+                <li key={b.slug} className="relative flex flex-col overflow-hidden rounded-2xl border border-[#e7dcc0] bg-white p-5 shadow-[0_16px_34px_-24px_rgba(12,37,86,0.6)] transition hover:-translate-y-1 hover:shadow-[0_22px_40px_-22px_rgba(12,37,86,0.65)]">
+                  <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: b.accent }} />
+                  <div className="flex items-start gap-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/books/${b.slug}/thumb.webp`} alt={`${b.title} cover`} width={84} height={119} loading="lazy" className="h-[119px] w-[84px] shrink-0 rounded-md object-cover shadow-[0_14px_24px_-10px_rgba(12,37,86,0.6)] ring-1 ring-black/10" />
+                    <div className="min-w-0">
+                      <h4 className="text-base font-black leading-tight text-[#0c2556]">{b.title}</h4>
+                      <p className="mt-1 text-xs font-semibold text-[#6b7589]">{b.pages} pages</p>
+                      <p className="mt-2 text-xs leading-snug text-[#4d5b76]">{b.blurb}</p>
+                    </div>
                   </div>
-                </div>
-              </li>
-            );
-          })}
+                  <div className="mt-4 flex items-end justify-between gap-3 border-t border-dashed border-[#e7dcc0] pt-4">
+                    <p className="text-3xl font-black leading-none text-[#0c2556]">₹{p}<span className="ml-1 text-[0.7rem] font-bold text-[#6b7589]">90 days</span></p>
+                    <BuyButton productId={b.product} label="Buy" price={p} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0c2556] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#143a82]" />
+                  </div>
+                  <Link href="/books" className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#1c4cb0] hover:underline"><BookOpen size={13} /> Read the first 8 pages free</Link>
+                </li>
+              );
+            })}
+          </ul>
+
           {(() => {
             const bundle = products.find((x) => x.id === BUNDLE_ID)?.price ?? 149;
             const singles = books.reduce((s, b) => s + (products.find((x) => x.id === b.product)?.price ?? 59), 0);
             return (
-              <li className="relative flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#10131b] via-[#252b3a] to-[#10131b] p-4 pl-5 text-white">
-                <span className="absolute inset-y-0 left-0 w-1.5 bg-[#ff8f1f]" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[0.7rem] font-black uppercase tracking-[0.16em] text-gold">Best value</p>
-                  <h3 className="text-base font-black leading-tight">All 3 service guides</h3>
-                  <p className="mt-0.5 text-xs font-semibold text-white/65">142 pages · 90 days access{singles > bundle ? ` · save ₹${singles - bundle}` : ""}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <span className="text-2xl font-black text-gold-gradient">₹{bundle}</span>
-                    <BuyButton productId={BUNDLE_ID} label="Get all 3" price={bundle} className="btn-gold !px-5 !py-2 !text-sm" />
+              <div className="relative mt-4 flex flex-col gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0c2556] via-[#12306b] to-[#0c2556] p-5 text-white md:flex-row md:items-center md:justify-between md:p-6">
+                <div className="absolute -right-8 -top-12 h-40 w-40 rounded-full bg-gold/30 blur-3xl" aria-hidden="true" />
+                <div className="relative flex items-center gap-4">
+                  <div className="relative hidden h-16 w-24 sm:block" aria-hidden="true">
+                    {books.map((b, i) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={b.slug} src={`/books/${b.slug}/thumb.webp`} alt="" width={44} height={62} className="absolute top-0 h-16 w-11 rounded-[4px] object-cover shadow-lg ring-1 ring-white/40" style={{ left: i * 22, transform: `rotate(${(i - 1) * 6}deg)` }} />
+                    ))}
+                  </div>
+                  <div>
+                    <p className="text-[0.7rem] font-black uppercase tracking-[0.16em] text-gold">Best value · all three</p>
+                    <h4 className="text-lg font-black leading-tight">All 3 service guides</h4>
+                    <p className="text-xs font-semibold text-white/70">142 pages · 90 days access{singles > bundle ? ` · you save ₹${singles - bundle}` : ""}</p>
                   </div>
                 </div>
-              </li>
+                <div className="relative flex items-center gap-4">
+                  {singles > bundle && <s className="text-lg font-bold text-white/50 decoration-red-400 decoration-2">₹{singles}</s>}
+                  <span className="text-4xl font-black leading-none text-gold-gradient">₹{bundle}</span>
+                  <BuyButton productId={BUNDLE_ID} label="Get all 3" price={bundle} className="btn-gold btn-shine !px-6 !py-2.5 !text-sm" />
+                </div>
+              </div>
             );
           })()}
-        </ul>
+        </div>
       </section>
 
       {/* 2. What is inside */}
