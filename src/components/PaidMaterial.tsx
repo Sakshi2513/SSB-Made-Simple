@@ -47,10 +47,15 @@ export default async function PaidMaterial() {
             <div>
               <p className="inline-flex items-center gap-2 rounded-full bg-gold px-3 py-1 text-[0.7rem] font-black uppercase tracking-[0.16em] text-[#0c2556]"><Sparkles size={13} /> Best value · everything included</p>
               <h3 className="mt-4 text-3xl font-black uppercase leading-[1.05] tracking-tight md:text-4xl">{plan.name}</h3>
-              <p className="mt-2 max-w-xl text-white/75">Every topic below, all four packs, and the day-by-day plan. One payment, 90 days of access.</p>
-              <ul className="mt-6 grid max-w-md grid-cols-3 gap-3 text-center">
+              <p className="mt-2 max-w-xl text-white/75">Every topic below, all four packs, all three service guides and the day-by-day plan. One payment, 90 days of access.</p>
+              <ul className="mt-6 grid max-w-xl grid-cols-3 gap-3 text-center">
                 {[[total, "files"], [topics.length, "topics"], [90, "days access"]].map(([n, l]) => (
                   <li key={l} className="rounded-2xl border border-white/15 bg-white/[0.07] px-2 py-3"><span className="block text-2xl font-black text-gold">{n}</span><span className="text-xs font-semibold text-white/70">{l}</span></li>
+                ))}
+              </ul>
+              <ul className="mt-6 grid max-w-xl gap-x-6 gap-y-2.5 text-sm font-semibold text-white/90 sm:grid-cols-2">
+                {["OIR, TAT, WAT, SRT and SDT sets", "GTO guides and lecturettes", "Interview framework and questions", "Army, Navy and Air Force guides", "PPDT tests", "Free updates while you have access"].map((x) => (
+                  <li key={x} className="flex items-center gap-2.5"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-[#0c2556]"><Check size={13} strokeWidth={3.4} /></span>{x}</li>
                 ))}
               </ul>
             </div>
@@ -94,20 +99,23 @@ export default async function PaidMaterial() {
         </ul>
 
         {/* Service guides, sold separately from the topic packs */}
-        <p className="mb-3 mt-8 text-sm font-extrabold uppercase tracking-wider text-[#4d5b76]">Or buy a service guide</p>
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <p className="mb-3 mt-8 text-sm font-extrabold uppercase tracking-wider text-[#4d5b76]">Or buy a service guide <span className="ml-1 font-semibold normal-case tracking-normal text-[#6b7589]">· {UPDATED}</span></p>
+        <ul className="grid gap-4 md:grid-cols-2">
           {books.map((b) => {
             const p = products.find((x) => x.id === b.product)?.price ?? 59;
             return (
-              <li key={b.slug} className={`${card} relative flex flex-col overflow-hidden p-5 pt-6`}>
-                <span className="absolute inset-x-0 top-0 h-1.5" style={{ background: b.accent }} />
-                <h3 className="text-lg font-black leading-tight text-[#0c2556]">{b.title}</h3>
-                <p className="mt-2 text-3xl font-black text-[#0c2556]">₹{p}<span className="ml-1 text-xs font-bold text-[#6b7589]">90 days</span></p>
-                <p className="mt-1 text-sm font-semibold text-[#4d5b76]">{b.pages} pages · {UPDATED}</p>
-                <p className="mt-3 text-sm text-[#33415c]">{b.blurb}</p>
-                <div className="mt-auto pt-5">
-                  <BuyButton productId={b.product} label="Buy book" price={p} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0c2556] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#143a82]" />
-                  <Link href="/books" className="mt-2 flex items-center justify-center gap-1.5 text-xs font-bold text-[#1c4cb0] hover:underline"><BookOpen size={13} /> Read the first 8 pages free</Link>
+              <li key={b.slug} className={`${card} relative flex items-center gap-4 overflow-hidden p-4 pl-5`}>
+                <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: b.accent }} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/books/${b.slug}/thumb.webp`} alt={`${b.title} cover`} width={72} height={102} loading="lazy" className="h-[102px] w-[72px] shrink-0 rounded-[5px] object-cover shadow-[0_10px_20px_-8px_rgba(12,37,86,0.55)] ring-1 ring-black/10" />
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base font-black leading-tight text-[#0c2556]">{b.title}</h3>
+                  <p className="mt-0.5 text-xs font-semibold text-[#6b7589]">{b.pages} pages · 90 days access</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span className="text-2xl font-black text-[#0c2556]">₹{p}</span>
+                    <BuyButton productId={b.product} label="Buy" price={p} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0c2556] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#143a82]" />
+                    <Link href="/books" className="text-xs font-bold text-[#1c4cb0] hover:underline">Read 8 pages free</Link>
+                  </div>
                 </div>
               </li>
             );
@@ -116,15 +124,16 @@ export default async function PaidMaterial() {
             const bundle = products.find((x) => x.id === BUNDLE_ID)?.price ?? 149;
             const singles = books.reduce((s, b) => s + (products.find((x) => x.id === b.product)?.price ?? 59), 0);
             return (
-              <li className="relative flex flex-col overflow-hidden rounded-3xl bg-gradient-to-br from-[#10131b] via-[#252b3a] to-[#10131b] p-5 pt-6 text-white shadow-[0_18px_40px_-28px_rgba(12,37,86,0.7)]">
-                <span className="absolute inset-x-0 top-0 h-1.5 bg-[#ff8f1f]" />
-                <p className="text-[0.7rem] font-black uppercase tracking-[0.16em] text-gold">Best value</p>
-                <h3 className="mt-1 text-lg font-black leading-tight">All 3 service guides</h3>
-                <p className="mt-2 text-3xl font-black text-gold-gradient">₹{bundle}<span className="ml-1 text-xs font-bold text-white/60">90 days</span></p>
-                {singles > bundle && <p className="mt-1 text-sm font-bold text-[#8ee28a]">Save ₹{singles - bundle} vs buying separately</p>}
-                <p className="mt-3 text-sm text-white/75">Army, Navy and Air Force together: 142 pages. Also included in the 30-day plan.</p>
-                <div className="mt-auto pt-5">
-                  <BuyButton productId={BUNDLE_ID} label="Get all 3" price={bundle} className="btn-gold btn-shine w-full !py-3" />
+              <li className="relative flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#10131b] via-[#252b3a] to-[#10131b] p-4 pl-5 text-white">
+                <span className="absolute inset-y-0 left-0 w-1.5 bg-[#ff8f1f]" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[0.7rem] font-black uppercase tracking-[0.16em] text-gold">Best value</p>
+                  <h3 className="text-base font-black leading-tight">All 3 service guides</h3>
+                  <p className="mt-0.5 text-xs font-semibold text-white/65">142 pages · 90 days access{singles > bundle ? ` · save ₹${singles - bundle}` : ""}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span className="text-2xl font-black text-gold-gradient">₹{bundle}</span>
+                    <BuyButton productId={BUNDLE_ID} label="Get all 3" price={bundle} className="btn-gold !px-5 !py-2 !text-sm" />
+                  </div>
                 </div>
               </li>
             );
