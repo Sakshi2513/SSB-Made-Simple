@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, Download, Quote, Sparkles, Star } from "lucide-react";
 import BuyButton from "@/components/BuyButton";
+import { PreviewButton } from "@/components/home/BookPreview";
 import { planMrp } from "@/config/site";
 import { books, BUNDLE_ID, UPDATED } from "@/content/books";
 import { packFor, packTopics, PLAN_ID, topicLabels, topTopic } from "@/content/materialAccess";
@@ -133,7 +134,7 @@ export default async function PaidMaterial() {
                     <p className="text-3xl font-black leading-none text-[#0c2556]">₹{p}<span className="ml-1 text-[0.7rem] font-bold text-[#6b7589]">90 days</span></p>
                     <BuyButton productId={b.product} label="Buy" price={p} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0c2556] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#143a82]" />
                   </div>
-                  <Link href="/books" className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#1c4cb0] hover:underline"><BookOpen size={13} /> Read the first 8 pages free</Link>
+                  <PreviewButton slug={b.slug} title={b.title} pages={b.pages} shown={8} accent={b.accent} productId={b.product} price={p} className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#1c4cb0] hover:underline"><BookOpen size={13} /> Read the first 8 pages free</PreviewButton>
                 </li>
               );
             })}

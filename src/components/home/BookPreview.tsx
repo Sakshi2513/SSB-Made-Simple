@@ -89,7 +89,7 @@ function Viewer({ slug, title, pages, shown, accent, productId, price, onClose }
             <h3 className="mt-3 text-2xl font-black">Keep reading</h3>
             <p className="mt-2 text-white/75">You have seen {shown} of {pages} pages. The full book is yours for ₹{price} for 90 days, and the material is fully {UPDATED.replace("Updated", "updated")}.</p>
             <BuyButton productId={productId} label={`Buy full book ₹${price}`} price={price} className="btn-gold btn-shine mt-5 w-full !py-3" />
-            <Link href="/books" onClick={onClose} className="mt-3 block text-sm font-bold text-white/80 hover:underline">All 3 guides for ₹149</Link>
+            <Link href="/study-material#guides" onClick={onClose} className="mt-3 block text-sm font-bold text-white/80 hover:underline">All 3 guides for ₹149</Link>
             <Link href="/downloads?topic=General" onClick={onClose} className="mt-3 inline-flex items-center justify-center gap-2 text-sm font-bold text-white/80 hover:underline"><Download size={15} /> Or download the free sample</Link>
           </div>
         )}
