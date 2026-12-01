@@ -1,6 +1,6 @@
 // The old placeholder PDFs were removed. Add real PDFs in /admin > Downloads (they appear here automatically),
 // or set `file` to a link below. Entries without a file show "Coming soon".
-export type DownloadItem = { title: string; description: string; file?: string };
+export type DownloadItem = { title: string; description: string; file?: string; topic?: string };
 
 
 export const downloads: DownloadItem[] = [

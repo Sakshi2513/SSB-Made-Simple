@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 import { posts as builtinPosts, type Post } from "@/content/posts";
 import { materials as builtinMaterials, type Material } from "@/content/materials";
 import { builtinProducts, type Product } from "@/content/products";
+import { getDriveTree } from "@/lib/drive";
 import { downloads as builtinDownloads, type DownloadItem } from "@/content/downloads";
 
 type Row = Record<string, string | number | boolean>;
@@ -65,9 +66,17 @@ export async function getPost(slug: string): Promise<Post | undefined> {
   return (await getPosts()).find((p) => p.slug === slug);
 }
 
+// PDFs from the Drive "Free Downloads" folder come first, followed by the Admin or built-in entries.
+// A "Coming soon" entry is hidden once a Drive file with the same title exists.
 export async function getDownloads(): Promise<DownloadItem[]> {
-  const rows = await fetchCollection("downloads");
-  if (!rows || rows.length === 0) return builtinDownloads;
+  const [rows, drive] = await Promise.all([fetchCollection("downloads"), getDriveTree()]);
+  const fromDrive: DownloadItem[] = drive.free.map((d) => ({ title: d.title, description: /\.pdf$/i.test(d.name) ? "Free PDF" : "Free PowerPoint", topic: d.topic || "General", file: `/api/files/${d.id}` }));
+  const taken = new Set(fromDrive.map((d) => d.title.toLowerCase()));
+  const rest = (!rows || rows.length === 0 ? builtinDownloads : adminDownloads(rows)).filter((d) => !taken.has(d.title.toLowerCase()));
+  return [...fromDrive, ...rest];
+}
+
+function adminDownloads(rows: Row[]): DownloadItem[] {
   return rows
     .map((r) => ({ title: String(r.title ?? ""), description: String(r.description ?? ""), file: r.file ? String(r.file) : undefined, order: Number(r.order ?? 0) }))
     .filter((d) => d.title)

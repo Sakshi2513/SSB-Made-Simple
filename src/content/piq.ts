@@ -1,0 +1,130 @@
+// The Personal Information Questionnaire (DIPR 107-A layout), described as data so the
+// form, the printable copy and the progress bar all stay in step.
+export type Field = { k: string; label: string; tip?: string; type?: "text" | "date" | "select" | "area"; options?: string[] };
+export type Table = { k: string; head: string[]; cols: string[]; rows: string[] };
+export type Section = { id: string; no: string; title: string; fields?: Field[]; table?: Table; tip?: string };
+
+const yesNo = ["Yes", "No"];
+const rows = (n: number) => Array.from({ length: n }, (_, i) => String(i + 1));
+
+export const piqSections: Section[] = [
+  {
+    id: "personal", no: "2-3", title: "Name",
+    fields: [
+      { k: "name", label: "Name in CAPITALS", tip: "Exactly as on your matriculation certificate." },
+      { k: "father", label: "Father's name" },
+    ],
+  },
+  {
+    id: "residence", no: "4", title: "Residence",
+    tip: "Write place, district and state. Know the population and a few facts about each place.",
+    fields: [
+      { k: "resMax", label: "Place of maximum residence (with approx. population)", type: "area" },
+      { k: "resPresent", label: "Present residence (with approx. population)", type: "area" },
+      { k: "resPermanent", label: "Permanent residence (with approx. population)", type: "area" },
+      { k: "districtHq", label: "Is it a district headquarters?", type: "select", options: yesNo },
+    ],
+  },
+  {
+    id: "background", no: "5", title: "Background",
+    fields: [
+      { k: "stateDistrict", label: "State and district" },
+      { k: "religion", label: "Religion" },
+      { k: "category", label: "SC / ST / OBC, if any", type: "select", options: ["None", "SC", "ST", "OBC"] },
+      { k: "motherTongue", label: "Mother tongue" },
+      { k: "dob", label: "Date of birth", type: "date" },
+      { k: "marital", label: "Marital status", type: "select", options: ["Single", "Married", "Widower"] },
+    ],
+  },
+  {
+    id: "family", no: "6", title: "Family",
+    tip: "Be accurate. The Interviewing Officer often asks about each family member.",
+    fields: [
+      { k: "parentsAlive", label: "Are your parents alive?", type: "select", options: yesNo },
+      { k: "ageAtDeath", label: "If not, your age at the time of their death" },
+    ],
+    table: {
+      k: "family", head: ["Particulars", "Education", "Occupation", "Monthly income"], cols: ["edu", "job", "income"],
+      rows: ["Father", "Mother", "Guardian", "Elder brother / sister 1", "Elder brother / sister 2", "Younger brother / sister 1", "Younger brother / sister 2"],
+    },
+  },
+  {
+    id: "education", no: "7", title: "Education",
+    tip: "Marks, years and institutions must match your certificates. Be ready to explain any gap or fall in marks.",
+    table: {
+      k: "edu", head: ["Qualification", "Institution", "Board / University", "Year", "Div. and marks %", "Medium", "Boarder / Day scholar", "Outstanding achievement"],
+      cols: ["school", "board", "year", "marks", "medium", "stay", "award"],
+      rows: ["Matric / Hr. Sec.", "10+2 or equivalent", "Graduation", "Post-graduation / Professional"],
+    },
+  },
+  {
+    id: "physical", no: "8-9", title: "Age, height and occupation",
+    fields: [
+      { k: "age", label: "Age (years and months)" },
+      { k: "height", label: "Height (in metres)" },
+      { k: "weight", label: "Weight (in kg)" },
+      { k: "occupation", label: "Present occupation and personal monthly income, if any" },
+    ],
+  },
+  {
+    id: "ncc", no: "10", title: "NCC training",
+    fields: [
+      { k: "ncc", label: "NCC training?", type: "select", options: yesNo },
+      { k: "nccTotal", label: "Total training (duration)" },
+      { k: "nccWing", label: "Wing" },
+      { k: "nccDivision", label: "Division" },
+      { k: "nccCert", label: "Certificate obtained" },
+    ],
+  },
+  {
+    id: "sports", no: "11 (a)", title: "Games and sports",
+    tip: "List only games you really play. Expect questions on rules, positions and your best moment.",
+    table: { k: "sport", head: ["No.", "Game / sport", "Duration", "Represented (school, college...)", "Outstanding achievement"], cols: ["name", "duration", "level", "award"], rows: rows(4) },
+  },
+  {
+    id: "activities", no: "11 (b-d)", title: "Hobbies, activities and responsibility",
+    fields: [
+      { k: "hobbies", label: "Hobbies / interests", type: "area", tip: "Choose ones you can talk about in depth." },
+      { k: "posts", label: "Positions of responsibility held (NCC, scouting, sports, other)", type: "area", tip: "Class monitor, captain, event organiser and similar all count." },
+    ],
+    table: { k: "extra", head: ["No.", "Activity group", "Duration", "Outstanding achievement"], cols: ["name", "duration", "award"], rows: rows(3) },
+  },
+  {
+    id: "service", no: "12-13", title: "Commission and service",
+    fields: [
+      { k: "commission", label: "Nature of commission", type: "select", options: ["Permanent", "Short Service"] },
+      { k: "serviceChoice", label: "Choice of service (in order)", tip: "Know why you chose this order." },
+      { k: "chances", label: "Chances already availed in all three services" },
+    ],
+  },
+  {
+    id: "previous", no: "14", title: "Previous interviews",
+    tip: "Declare every earlier attempt. Boards have records.",
+    table: { k: "prev", head: ["No.", "Type of entry", "SSB no. and place", "Date", "Chest / batch no."], cols: ["entry", "board", "date", "chest"], rows: rows(5) },
+  },
+];
+
+export const entryTypes = ["NDA", "CDS", "AFCAT", "SSC Tech", "TGC", "TES", "NCC Special Entry", "JAG", "ACC", "Territorial Army"];
+export const results = ["Awaiting", "Screened out", "Conference out", "Recommended", "Merit in", "Merit out", "Medically unfit"];
+
+export const cellKey = (table: string, row: number, col: string) => `${table}_${row}_${col}`;
+
+// Fields that most candidates legitimately leave blank do not count against progress.
+const optional = new Set(["ageAtDeath", "nccTotal", "nccWing", "nccDivision", "nccCert"]);
+
+export function piqProgress(data: Record<string, string>): number {
+  const need: string[] = [];
+  for (const s of piqSections) for (const f of s.fields ?? []) if (!optional.has(f.k)) need.push(f.k);
+  need.push(cellKey("family", 0, "job"), cellKey("family", 1, "job"), cellKey("edu", 0, "school"), cellKey("edu", 0, "marks"), cellKey("edu", 1, "school"), cellKey("edu", 1, "marks"), cellKey("sport", 0, "name"));
+  return Math.round((need.filter((k) => data[k]?.trim()).length / need.length) * 100);
+}
+
+// One task a day for the 30 days before the SSB date.
+export const dayPlan = [
+  "Complete your PIQ", "Understand the five days of SSB", "Practise OIR: verbal", "Practise OIR: non-verbal", "Write 2 PPDT stories",
+  "Narrate a PPDT story aloud", "Write 3 TAT stories", "WAT: 60 words", "SRT: 30 situations", "Write your self-description",
+  "Revise your PIQ and prepare family questions", "Education questions from your PIQ", "Current affairs: national", "Current affairs: international", "Defence knowledge: ranks and commands",
+  "Group discussion practice", "Lecturette: 3 topics", "GTO tasks: learn the rules", "Full psychology mock test", "Review your mock answers",
+  "Hobbies and sports questions", "Interview: rapid-fire questions", "Mock interview", "Physical fitness check", "PPDT and TAT timed practice",
+  "WAT and SRT timed practice", "Revise current affairs", "Collect documents and call letter", "Pack, plan travel and rest", "Light revision and sleep well",
+];

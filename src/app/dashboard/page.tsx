@@ -7,6 +7,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebase";
 import PageHero from "@/components/PageHero";
+import PiqCountdown from "@/components/piq/PiqCountdown";
 import RecentResults from "@/components/RecentResults";
 
 type Profile = { name?: string; targetExam?: string };
@@ -37,6 +38,7 @@ export default function DashboardPage() {
     <>
       <PageHero image="page-dashboard|command-task" title={`Welcome, ${name}`} subtitle="Your preparation dashboard." />
       <section className="container-x grid gap-4 py-12 md:grid-cols-2 lg:grid-cols-4">
+        <PiqCountdown uid={user.uid} />
         <div className="card">
           <h2 className="font-display text-xl font-semibold">Profile</h2>
           <p className="mt-2 text-sm text-muted">{user.email}</p>

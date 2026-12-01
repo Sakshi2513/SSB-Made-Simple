@@ -16,6 +16,18 @@ type Owned = { productId: string; name: string; expires: number | null; items: I
 
 const ytId = (u: string) => u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/)?.[1];
 
+// Premium files need the login token, so they are fetched first and then saved.
+async function downloadPremium(id: string, fileName: string) {
+  const res = await fetch(`/api/premium-files/${id}`, { headers: { Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` } });
+  if (!res.ok) return alert("Could not download this file. Please refresh and try again.");
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 export default function LibraryApp() {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -56,6 +68,12 @@ export default function LibraryApp() {
         .map((d) => ({ pid: String(d.data().productId), exp: (d.data().expiresAt as { toMillis?: () => number } | null)?.toMillis?.() ?? null }))
         .filter((e) => e.exp === null || e.exp > now);
       const out: Owned[] = [];
+      // PDFs placed in the Drive "Premium" folders; the server only lists packs this user has bought.
+      let driveFiles: Record<string, { id: string; title: string; topic: string; name: string }[]> = {};
+      try {
+        const res = await fetch("/api/premium-files", { headers: { Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` } });
+        if (res.ok) driveFiles = (await res.json()).files ?? {};
+      } catch {}
       for (const e of active) {
         let items: Item[] = [];
         try {
@@ -72,6 +90,7 @@ export default function LibraryApp() {
             }))
             .sort((a, b) => a.order - b.order);
         } catch {}
+        items = [...items, ...(driveFiles[e.pid] ?? []).map((d) => ({ id: d.id, kind: "drive", title: d.title, description: d.topic, url: d.name, body: "", order: 0 }))];
         out.push({ productId: e.pid, name: names[e.pid] ?? e.pid, expires: e.exp, items });
       }
       setOwned(out);
@@ -116,6 +135,9 @@ export default function LibraryApp() {
                     <div className="min-w-0 flex-1">
                       <p className="font-extrabold text-[#0c2556]">{it.title}</p>
                       {it.description && <p className="text-sm text-[#4d5b76]">{it.description}</p>}
+                      {it.kind === "drive" && (
+                        <button onClick={() => downloadPremium(it.id, it.url)} className="mt-2 text-sm font-bold text-[#1c4cb0] hover:underline">Download</button>
+                      )}
                       {it.kind === "pdf" && it.url && (
                         <a href={it.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex text-sm font-bold text-[#1c4cb0] hover:underline">Download PDF</a>
                       )}

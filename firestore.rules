@@ -24,6 +24,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // PIQ: the student owns it. It can only be saved with consent to the mentor (admin) viewing it.
+    match /piq/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid) && request.resource.data.consent == true;
+      allow delete: if isOwner(uid);
+      match /attempts/{id} {
+        allow read: if isOwner(uid) || (isAdmin() && get(/databases/$(database)/documents/piq/$(uid)).data.consent == true);
+        allow create, update, delete: if isOwner(uid);
+      }
+    }
+
     // Per-user progress and test results.
     match /progress/{uid} {
       allow read, write: if isOwner(uid);

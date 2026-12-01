@@ -17,6 +17,7 @@ import PremiumAdmin from "./PremiumAdmin";
 import PaymentsAdmin from "./PaymentsAdmin";
 import ReportsAdmin from "./ReportsAdmin";
 import HealthAdmin from "./HealthAdmin";
+import PiqAdmin from "./PiqAdmin";
 
 const groups = [
   { name: "Overview", items: [{ id: "overview", label: "Dashboard", Icon: LayoutDashboard }] },
@@ -48,6 +49,7 @@ const groups = [
     items: [
       { id: "users", label: "Users", Icon: Users },
       { id: "results", label: "Test results", Icon: ClipboardCheck },
+      { id: "piq", label: "Student PIQs", Icon: FileText },
     ],
   },
   { name: "Site", items: [{ id: "settings", label: "Settings", Icon: Settings }] },
@@ -139,6 +141,7 @@ export default function AdminApp() {
         {tab === "notices" && <NoticesAdmin />}
         {tab === "users" && <UsersAdmin />}
         {tab === "results" && <ResultsAdmin />}
+        {tab === "piq" && <PiqAdmin />}
         {tab === "health" && <HealthAdmin go={go} />}
         {tab === "reports" && <ReportsAdmin />}
         {tab === "products" && <ProductsAdmin />}
