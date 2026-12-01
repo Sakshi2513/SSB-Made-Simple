@@ -45,7 +45,7 @@ export default function PlanFeatures() {
             </span>
             <div className="min-w-0">
               <p className="text-[0.8rem] font-extrabold uppercase tracking-tight text-[#0c2556]">{title}</p>
-              <p className={`text-[0.72rem] leading-snug text-[#4d5b76] transition-all duration-300 ${active ? "mt-0.5 max-h-16 opacity-100" : "max-h-0 overflow-hidden opacity-0 lg:max-h-16 lg:opacity-70"}`}>{programContents[i]}</p>
+              <p className={`text-[0.72rem] leading-snug text-[#4d5b76] transition-all duration-300 ${active ? "mt-0.5 max-h-16 opacity-100" : "max-h-0 overflow-hidden opacity-0 lg:max-h-16 lg:opacity-100"}`}>{programContents[i]}</p>
             </div>
           </li>
         );

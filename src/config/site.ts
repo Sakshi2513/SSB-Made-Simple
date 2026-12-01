@@ -36,6 +36,9 @@ export const mobileTabs = [
   { href: "/login", label: "Account", icon: "user" },
 ] as const;
 
+// Original (struck-through) price of the 30-day plan. The amount actually charged is the plan price in products.
+export const planMrp = 1999;
+
 export const bookConfig = {
   title: "SSB Made Simple: A 30-Day Action Plan",
   subtitle:

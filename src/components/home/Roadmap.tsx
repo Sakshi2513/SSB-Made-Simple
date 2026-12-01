@@ -4,7 +4,7 @@ import BuyButton from "@/components/BuyButton";
 import PlanExplorer from "./PlanExplorer";
 import PlanFeatures from "./PlanFeatures";
 import Counter from "@/components/Counter";
-import { program } from "@/config/site";
+import { planMrp, program } from "@/config/site";
 
 const included = ["All 8 SSB tasks, decoded", "40+ hands-on drills", "220+ interview questions", "Day-0 document checklist"];
 
@@ -63,13 +63,19 @@ export default function Roadmap() {
                   </svg>
                 </div>
 
-                <p className="relative mt-4 text-5xl font-black leading-none tracking-tight text-gold-gradient" aria-label={`Price ${program.price}`}>
-                  ₹<Counter to={999} duration={1400} />
+                <div className="relative mt-4 flex items-center gap-2.5">
+                  <s className="text-xl font-bold text-white/55 decoration-red-400 decoration-2"><span className="sr-only">Original price </span>₹{planMrp.toLocaleString("en-IN")}</s>
+                  <span className="rounded-full bg-gradient-to-r from-[#ff5a4d] to-[#ff8a3d] px-3 py-1 text-xs font-black uppercase tracking-wider text-white shadow-[0_8px_20px_-8px_rgba(255,90,77,0.9)]">{Math.round((1 - 999 / planMrp) * 100)}% off</span>
+                </div>
+                <p className="relative mt-1.5 flex items-end gap-3 leading-none" aria-label={`Price ${program.price}`}>
+                  <span className="text-5xl font-black tracking-tight text-gold-gradient">₹<Counter to={999} duration={1400} /></span>
+                  <span className="pb-1 text-xs font-bold text-white/65">90 days access</span>
                 </p>
+                <p className="relative mt-2 text-xs font-bold text-[#8ee28a]">You save ₹{(planMrp - 999).toLocaleString("en-IN")}</p>
                 
-                <ul className="relative my-4 flex flex-1 flex-col justify-center gap-3">
+                <ul className="relative my-4 flex flex-1 flex-col justify-center gap-2">
                   {included.map((x) => (
-                    <li key={x} className="flex items-center gap-2.5 text-[0.9rem] font-semibold capitalize text-white/95">
+                    <li key={x} className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[0.88rem] font-semibold capitalize text-white/95 transition hover:border-gold/50 hover:bg-white/[0.08]">
                       <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-[#0c2556]">
                         <Check size={14} strokeWidth={3.4} />
                       </span>

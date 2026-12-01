@@ -4,7 +4,7 @@ import { Check, Download, Sparkles } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import BuyButton from "@/components/BuyButton";
 import { getProducts } from "@/lib/content";
-import { siteConfig } from "@/config/site";
+import { siteConfig, planMrp } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Subscription & Premium Packs",
@@ -61,6 +61,12 @@ export default async function SubscriptionPage() {
                   <Sparkles size={13} /> Full program
                 </span>
                 <h2 className="relative mt-4 text-3xl font-black uppercase tracking-tight">{plan?.name}</h2>
+                {plan && plan.price < planMrp && (
+                  <div className="relative mt-3 flex items-center gap-2.5">
+                    <s className="text-2xl font-bold text-white/55 decoration-red-400 decoration-2"><span className="sr-only">Original price </span>₹{planMrp.toLocaleString("en-IN")}</s>
+                    <span className="rounded-full bg-gradient-to-r from-[#ff5a4d] to-[#ff8a3d] px-3 py-1 text-xs font-black uppercase tracking-wider text-white">{Math.round((1 - plan.price / planMrp) * 100)}% off</span>
+                  </div>
+                )}
                 <p className="relative mt-2 text-6xl font-black text-gold-gradient">₹{plan?.price}<span className="ml-3 text-base font-bold text-white/70">{plan ? access(plan.durationDays) : ""}</span></p>
                 <ul className="relative mt-6 grid flex-1 gap-3 sm:grid-cols-2">
                   {(plan?.features ?? []).map((x) => (
