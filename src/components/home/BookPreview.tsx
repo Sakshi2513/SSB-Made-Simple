@@ -14,7 +14,7 @@ export function BookButtons({ slug, title, pages, shown, accent, productId, pric
   return (
     <>
       {/* One slim glass bar at the bottom of the card. */}
-      <button onClick={() => setOpen(true)} aria-label={`Preview ${title}`} className="group/bar absolute inset-x-5 bottom-5 z-10 flex items-center gap-3.5 rounded-2xl border border-white/25 bg-black/45 p-2.5 pr-4 text-left backdrop-blur-md transition hover:border-white/50 hover:bg-black/60">
+      <button onClick={() => setOpen(true)} aria-label={`Preview ${title}`} className="group/bar absolute inset-x-5 bottom-5 z-10 flex items-center gap-3.5 rounded-2xl border border-white/25 bg-black/70 p-2.5 pr-4 text-left transition hover:border-white/50 hover:bg-black/80">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/books/${slug}/thumb.webp`} alt="" width={44} height={62} loading="lazy" className="h-[62px] w-11 shrink-0 rounded-[4px] object-cover shadow-lg ring-1 ring-white/30" />
         <span className="min-w-0 flex-1">
@@ -47,9 +47,11 @@ function Viewer({ slug, title, pages, shown, accent, productId, price, onClose }
   const startX = useRef<number | null>(null);
   const go = useCallback((d: number) => setI((v) => Math.min(last, Math.max(0, v + d))), [last]);
 
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") close.current();
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
@@ -60,15 +62,15 @@ function Viewer({ slug, title, pages, shown, accent, productId, price, onClose }
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", key);
     };
-  }, [go, onClose]);
+  }, [go]);
 
   return (
-    <div className="fixed inset-0 z-[70] flex flex-col bg-[#05080f]/95 backdrop-blur-md" role="dialog" aria-modal="true" aria-label={`${title} preview`}>
+    <div className="fixed inset-0 z-[70] flex flex-col bg-[#05080f]" role="dialog" aria-modal="true" aria-label={`${title} preview`}>
       <div className="flex items-center justify-between gap-3 px-4 py-3 text-white">
         <p className="min-w-0 truncate text-sm font-extrabold">{title} <span className="font-medium text-white/60">· {i < last ? `Page ${i + 1} of ${pages}` : "End of preview"} · {UPDATED}</span></p>
         <div className="ml-auto hidden items-center gap-2 sm:flex">
           <Link href="/downloads?topic=General" onClick={onClose} className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold hover:bg-white/10"><Download size={14} /> Free sample</Link>
-          <BuyButton productId={productId} label={`Buy full book ₹${price}`} price={price} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black text-[#0c2556]" />
+          <BuyButton productId={productId} label={`Buy full book ₹${price}`} price={price} className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3 py-1.5 text-xs font-black text-[#0c2556] hover:brightness-110" />
         </div>
         <button onClick={onClose} aria-label="Close preview" autoFocus className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X size={20} /></button>
       </div>

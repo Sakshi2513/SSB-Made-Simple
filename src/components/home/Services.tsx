@@ -95,7 +95,7 @@ export default async function Services() {
                     <p className="mt-1 text-sm text-white/75">{meaning}</p>
                     <ul className="mt-4 flex flex-wrap gap-2">
                       {trait.map((t) => (
-                        <li key={t} className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-bold backdrop-blur-md">{t}</li>
+                        <li key={t} className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-bold">{t}</li>
                       ))}
                     </ul>
                   </div>
