@@ -2,6 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
+import { BookButtons } from "./BookPreview";
+import { books } from "@/content/books";
+import { getProducts } from "@/lib/content";
 
 // Photos live at public/services/army.webp, navy.webp and air-force.webp (.jpg/.png also work).
 function findPhoto(slug: string): string | null {
@@ -44,7 +47,8 @@ const services = [
   },
 ];
 
-export default function Services() {
+export default async function Services() {
+  const products = await getProducts();
   return (
     <section className="relative overflow-hidden bg-[#070b1a] text-white">
       <div className="bg-grid absolute inset-0 opacity-30" aria-hidden="true" />
@@ -65,10 +69,12 @@ export default function Services() {
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {services.map(({ slug, en, mottoHi, motto, meaning, trait, tint, accent }, i) => {
+            const book = books.find((b) => b.slug === slug)!;
+            const price = products.find((p) => p.id === book.product)?.price ?? 59;
             const photo = findPhoto(slug);
             return (
               <Reveal key={slug} delay={i * 110} className="h-full">
-                <article className="group relative flex h-[30rem] flex-col justify-end overflow-hidden rounded-3xl border border-white/15 bg-[#0b1020] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] transition duration-500 hover:-translate-y-2">
+                <article className="group relative flex h-[32rem] flex-col justify-end overflow-hidden rounded-3xl border border-white/15 bg-[#0b1020] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] transition duration-500 hover:-translate-y-2">
                   {photo && (
                     <Image
                       src={photo}
@@ -81,7 +87,7 @@ export default function Services() {
                   <div className={`absolute inset-0 bg-gradient-to-t ${tint}`} aria-hidden="true" />
                   <div className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/85 via-black/40 to-transparent" aria-hidden="true" />
 
-                  <div className="relative p-6">
+                  <div className="relative p-6 pb-[7.5rem]">
                     <h3 className="text-3xl font-black uppercase leading-none tracking-tight">{en}</h3>
                     <span className="mt-4 block h-1 w-12 rounded" style={{ background: accent }} />
                     <p className="font-deva mt-4 text-2xl font-extrabold leading-tight" style={{ color: accent }}>{mottoHi}</p>
@@ -93,6 +99,7 @@ export default function Services() {
                       ))}
                     </ul>
                   </div>
+                  <BookButtons slug={slug} title={book.title} pages={book.pages} shown={8} accent={accent} productId={book.product} price={price} />
                 </article>
               </Reveal>
             );
