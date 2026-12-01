@@ -1,19 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Brain, Download, FileText, Flag, Image as ImageIcon, Lock, MessagesSquare, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Brain, Flag, Image as ImageIcon, Lock, MessagesSquare, Sparkles } from "lucide-react";
+import DownloadLibrary from "@/components/DownloadLibrary";
 import Reveal from "@/components/Reveal";
 import { getDownloads } from "@/lib/content";
-
-// Colour per free PDF, in the same order as freeMaterial
-const tones = [
-  { c: "#3b9cff", fg: "#fff" },
-  { c: "#ffd21f", fg: "#0c2556" },
-  { c: "#4a7a2e", fg: "#fff" },
-  { c: "#ff8f1f", fg: "#fff" },
-  { c: "#8a63d2", fg: "#fff" },
-  { c: "#2f6b3a", fg: "#fff" },
-  { c: "#0c2556", fg: "#ffd21f" },
-  { c: "#8b93a7", fg: "#fff" },
-];
 
 const premium = [
   { Icon: Brain, n: "1,000", t: "OIR questions", c: "#3b9cff" },
@@ -23,7 +12,7 @@ const premium = [
 ];
 
 export default async function Material() {
-  const freeMaterial = (await getDownloads()).slice(0, 8);
+  const free = await getDownloads();
   return (
     <section id="material" className="relative overflow-hidden bg-white">
       <div
@@ -42,7 +31,7 @@ export default async function Material() {
             </h2>
           </div>
           <p className="max-w-md text-base leading-relaxed text-[#4d5b76]">
-            Start with the free PDF library, no signup, no card. Move to the premium packs when you want the volume, the timing
+            Start with the free PDF library, free with a login, no card. Move to the premium packs when you want the volume, the timing
             drills and the answer frameworks.
           </p>
         </Reveal>
@@ -55,47 +44,16 @@ export default async function Material() {
                 <div className="flex items-center gap-3">
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#0c2556] text-gold shadow-lg"><BookOpen size={22} /></span>
                   <div>
-                    <p className="text-lg font-black text-[#0c2556]">Free PDF library</p>
+                    <p className="text-lg font-black text-[#0c2556]">Free library</p>
                     <p className="text-xs font-semibold text-[#6b7589]">Download and study offline</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#e4f1dc] px-3.5 py-1.5 text-xs font-extrabold text-[#3d6b24]">8 PDFs · ₹0 · No signup</span>
+                <span className="rounded-full bg-[#e4f1dc] px-3.5 py-1.5 text-xs font-extrabold text-[#3d6b24]">{free.filter((f) => f.file).length} files · ₹0 · Free login</span>
               </div>
 
-              <ul className="mt-6 grid flex-1 gap-3 sm:grid-cols-2">
-                {freeMaterial.map((f, i) => {
-                  const tone = tones[i % tones.length];
-                  const inner = (
-                    <>
-                      <span className="absolute inset-y-3 left-0 w-1 rounded-r" style={{ background: tone.c }} />
-                      <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-xl shadow-md transition duration-300 group-hover:scale-110 group-hover:-rotate-3" style={{ background: tone.c, color: tone.fg, boxShadow: `0 10px 20px -10px ${tone.c}` }}>
-                        <FileText size={22} />
-                        <span className="absolute -bottom-1 -right-1 rounded-md bg-white px-1 text-[0.55rem] font-black text-[#0c2556] ring-1 ring-[#dfe2e8]">PDF</span>
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-extrabold text-[#0c2556]">{f.title}</span>
-                        <span className="text-xs font-medium text-[#6b7589]">{f.file ? "Free download" : "Coming soon"}</span>
-                      </span>
-                      {f.file && (
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#eef3fb] text-[#1c4cb0] transition group-hover:bg-gold group-hover:text-[#0c2556]">
-                          <Download size={17} />
-                        </span>
-                      )}
-                    </>
-                  );
-                  return (
-                    <li key={f.title}>
-                      {f.file ? (
-                        <a href={f.file} target="_blank" rel="noopener noreferrer" className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-[#dfe6f2] bg-white p-3 pl-4 transition duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-lg">
-                          {inner}
-                        </a>
-                      ) : (
-                        <div className="group relative flex items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-[#c9d3e6] bg-white/50 p-3 opacity-70">{inner}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+              <div className="mt-5 flex-1">
+                <DownloadLibrary items={free} limit={6} />
+              </div>
 
               <Link href="/downloads" className="group mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-[#0c2556] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#143a82]">
                 Browse all free downloads <ArrowRight size={16} className="transition group-hover:translate-x-1" />

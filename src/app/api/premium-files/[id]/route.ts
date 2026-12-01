@@ -1,4 +1,5 @@
 import { getDriveTree, streamDriveFile } from "@/lib/drive";
+import { filesByProduct } from "@/lib/entitlements";
 import { ownedProducts } from "@/lib/premiumAccess";
 
 // Delivers one premium PDF, only after checking the purchase on the server.
@@ -7,7 +8,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (access instanceof Response) return access;
   const { id } = await params;
   const tree = await getDriveTree();
-  for (const [pid, list] of Object.entries(tree.premium)) {
+  for (const [pid, list] of Object.entries(filesByProduct(tree))) {
     const file = list.find((f) => f.id === id);
     if (file && (access.admin || access.owned.has(pid))) return streamDriveFile(file, false);
   }

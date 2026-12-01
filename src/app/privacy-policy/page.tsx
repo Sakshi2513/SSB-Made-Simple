@@ -9,8 +9,8 @@ export default function Page() {
     <LegalPage
       title="Privacy Policy"
       sections={[
-        { heading: "Information we collect", body: "When you create an account we collect your name, email address and, optionally, phone number and target exam. We also store your test results and progress so you can track your preparation." },
-        { heading: "How we use it", body: "We use your information to provide the service, show your progress, send notifications you opt in to, and process payments. We do not sell your personal data." },
+        { heading: "Information we collect", body: "To use your account and download material we require your name, email address, mobile number, date of birth, target exam, city and state. We also store your test results and progress. If you fill the PIQ, we store what you enter there, which can include family, education, religion, category and income details, plus your SSB dates, results and notes; our mentor (admin) can view it with your consent." },
+        { heading: "How we use it", body: "We use your information to provide the service, show your progress, process payments, and, only if you tick the optional box, send SSB updates and offers by WhatsApp, phone or email. We do not sell your personal data." },
         { heading: "Payments", body: "Payments are processed by Razorpay. We do not store your card or bank details." },
         { heading: "Third-party services", body: "We use Firebase for authentication, data storage and notifications, and analytics tools to improve the service." },
         { heading: "Your rights", body: `You can request access to, correction of, or deletion of your data at any time by contacting ${siteConfig.contact.email}.` },

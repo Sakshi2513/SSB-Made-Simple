@@ -11,6 +11,7 @@ import MobileNav from "@/components/MobileNav";
 import FloatingContacts from "@/components/FloatingContacts";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import { AuthProvider } from "@/context/AuthContext";
+import ProfileGate from "@/components/ProfileGate";
 
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </a>
           <AnnouncementBar />
           <Header />
+          <ProfileGate />
           <main id="main" className="flex-1">
             {children}
           </main>

@@ -21,7 +21,7 @@ export default function UsersAdmin() {
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
     return [...(rows ?? [])]
-      .filter((r) => !t || `${r.name} ${r.email} ${r.targetExam}`.toLowerCase().includes(t))
+      .filter((r) => !t || `${r.name} ${r.email} ${r.targetExam} ${r.phone ?? ""} ${r.city ?? ""}`.toLowerCase().includes(t))
       .sort((a, b) => ((b.createdAt as { toMillis?: () => number })?.toMillis?.() ?? 0) - ((a.createdAt as { toMillis?: () => number })?.toMillis?.() ?? 0));
   }, [rows, q]);
 
@@ -60,6 +60,7 @@ export default function UsersAdmin() {
                   <td className="py-3 pr-3">
                     <p className="font-extrabold text-[#0c2556]">{String(r.name || "Unnamed")} {me && <span className="ml-1 rounded bg-[#eef3fb] px-1.5 py-0.5 text-[0.65rem] font-bold text-[#1c4cb0]">You</span>}</p>
                     <p className="text-xs text-[#6b7589]">{String(r.email)}</p>
+                    <p className="text-xs text-[#6b7589]">{[r.phone, r.city, r.state, r.dob && `DOB ${r.dob}`, r.updatesConsent ? "Wants updates" : ""].filter(Boolean).join(" · ")}</p>
                   </td>
                   <td className="py-3 pr-3 text-[#4d5b76]">{String(r.targetExam || "-")}</td>
                   <td className="py-3 pr-3 text-[#4d5b76]">{when(r.createdAt)}</td>

@@ -21,6 +21,7 @@ export const navLinks = [
   { href: "/", label: "Home" },
   { href: "/ssb-tasks", label: "SSB Tasks" },
   { href: "/study-material", label: "Study Material" },
+  { href: "/downloads", label: "Downloads" },
   { href: "/practice-tests", label: "Practice Tests" },
   { href: "/book", label: "Book" },
   { href: "/blog", label: "Blog" },

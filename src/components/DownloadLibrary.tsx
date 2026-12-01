@@ -1,0 +1,115 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Download, FileText, Loader2, Lock, Presentation, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { auth } from "@/lib/firebase";
+import type { DownloadItem } from "@/content/downloads";
+
+const colours: Record<string, string> = { OIR: "#3b9cff", PPDT: "#8a63d2", TAT: "#ff8f1f", WAT: "#2f6b3a", SRT: "#d9534f", SDT: "#0f8f8f", GTO: "#4a7a2e", Interview: "#0c2556", PIQ: "#b8860b", General: "#1c4cb0" };
+const order = ["General", "OIR", "PPDT", "TAT", "WAT", "SRT", "SDT", "GTO", "Interview", "PIQ"];
+const rank = (t: string) => (order.indexOf(t) + 1 || order.length + 1);
+const labels: Record<string, string> = { General: "Books", PIQ: "PIQ form" };
+const top = (d: DownloadItem) => (d.topic ?? "General").split(" · ")[0];
+
+// Topic tabs and search over the free files. `limit` keeps the home page version short.
+export default function DownloadLibrary({ items, limit }: { items: DownloadItem[]; limit?: number }) {
+  const topics = [...new Set(items.map(top))].sort((a, b) => rank(a) - rank(b));
+  const [topic, setTopic] = useState("All");
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState("");
+  const { user } = useAuth();
+  const router = useRouter();
+
+  async function download(d: DownloadItem) {
+    if (!user) return router.push("/login?next=/downloads");
+    setError("");
+    // Links added in Admin point elsewhere and open directly; Drive files come through our server.
+    if (!d.file!.startsWith("/api/")) return void window.open(d.file, "_blank", "noopener");
+    setBusy(d.file!);
+    try {
+      const res = await fetch(d.file!, { headers: { Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` } });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Could not download this file.");
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = d.fileName ?? d.title;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not download this file.");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  // Links such as /downloads?topic=TAT open straight on that tab.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("topic");
+    if (wanted) queueMicrotask(() => setTopic(wanted));
+  }, []);
+
+  const matches = items
+    .filter((d) => (topic === "All" || top(d) === topic) && d.title.toLowerCase().includes(q.trim().toLowerCase()))
+    .sort((a, b) => rank(top(a)) - rank(top(b)) || a.title.localeCompare(b.title, "en", { numeric: true }));
+  const shown = limit ? matches.slice(0, limit) : matches;
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label="Topics" className="flex max-w-full flex-wrap gap-2">
+          {["All", ...topics].map((t) => (
+            <button
+              key={t}
+              role="tab"
+              aria-selected={topic === t}
+              onClick={() => setTopic(t)}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition ${topic === t ? "border-[#0c2556] bg-[#0c2556] text-white" : "border-[#dfe6f2] bg-white text-[#4d5b76] hover:border-gold"}`}
+            >
+              {labels[t] ?? t} <span className="opacity-60">{t === "All" ? items.length : items.filter((d) => top(d) === t).length}</span>
+            </button>
+          ))}
+        </div>
+        {!limit && (
+          <label className="relative block w-full sm:w-64">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7589]" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search files" aria-label="Search files" className="w-full rounded-xl border border-[#dfe6f2] bg-white py-2.5 pl-9 pr-3 text-sm text-[#0c2556] outline-none focus:border-[#1c4cb0]" />
+          </label>
+        )}
+      </div>
+
+      {error && <p role="alert" className="mt-3 text-sm font-bold text-red-600">{error}</p>}
+      {!user && <p className="mt-3 text-sm font-semibold text-[#4d5b76]">Log in free to download.</p>}
+      {shown.length === 0 && <p className="py-10 text-center text-sm text-[#6b7589]">No files found.</p>}
+      <ul className={`mt-4 grid gap-3 sm:grid-cols-2 ${limit ? "" : "lg:grid-cols-3"}`}>
+        {shown.map((d) => {
+          const c = colours[top(d)] ?? "#1c4cb0";
+          const slides = /PowerPoint/i.test(d.description);
+          const Icon = slides ? Presentation : FileText;
+          const body = (
+            <>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-white" style={{ background: c }}><Icon size={20} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-sm font-extrabold leading-snug text-[#0c2556]">{d.title}</span>
+                <span className="mt-0.5 block text-xs font-medium text-[#6b7589]">{labels[top(d)] ?? top(d)} · {d.file ? (slides ? "Slides" : "PDF") : "Coming soon"}</span>
+              </span>
+              {d.file && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#eef3fb] text-[#1c4cb0] transition group-hover:bg-gold group-hover:text-[#0c2556]">{busy === d.file ? <Loader2 size={16} className="animate-spin" /> : user ? <Download size={16} /> : <Lock size={15} />}</span>}
+            </>
+          );
+          const box = "group flex h-full items-center gap-3 rounded-2xl border bg-white p-3";
+          return (
+            <li key={d.file ?? d.title}>
+              {d.file ? (
+                <button type="button" onClick={() => download(d)} disabled={busy === d.file} aria-label={user ? `Download ${d.title}` : `Log in to download ${d.title}`} className={`${box} w-full border-[#dfe6f2] text-left transition hover:-translate-y-0.5 hover:border-gold hover:shadow-lg`}>{body}</button>
+              ) : (
+                <div className={`${box} border-dashed border-[#c9d3e6] opacity-70`}>{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

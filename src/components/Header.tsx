@@ -26,7 +26,7 @@ export default function Header() {
         {/* Desktop navigation */}
         <nav
           aria-label="Main"
-          className="hidden items-center gap-1 rounded-full border border-[#d5e0f2] bg-gradient-to-b from-white to-[#eef3fb] p-1 shadow-[0_2px_10px_-4px_rgba(12,37,86,0.25)] min-[1320px]:flex"
+          className="hidden items-center gap-1 rounded-full border border-[#d5e0f2] bg-gradient-to-b from-white to-[#eef3fb] p-1 shadow-[0_2px_10px_-4px_rgba(12,37,86,0.25)] min-[1440px]:flex"
         >
           {navLinks.map((l) => {
             const active = isActive(l.href);
@@ -65,7 +65,7 @@ export default function Header() {
             </span>
           </Link>
           <button
-            className="grid h-10 w-10 place-items-center rounded-full border border-[#d5e0f2] bg-gradient-to-b from-white to-[#eef3fb] text-[#0c2556] transition hover:border-[#0c2556] min-[1320px]:hidden"
+            className="grid h-10 w-10 place-items-center rounded-full border border-[#d5e0f2] bg-gradient-to-b from-white to-[#eef3fb] text-[#0c2556] transition hover:border-[#0c2556] min-[1440px]:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-label="Toggle menu"
             aria-expanded={open}
@@ -77,7 +77,7 @@ export default function Header() {
       <div className="tristripe" />
 
       {open && (
-        <nav className="border-t border-[#d5e0f2] bg-white min-[1320px]:hidden" aria-label="Mobile">
+        <nav className="border-t border-[#d5e0f2] bg-white min-[1440px]:hidden" aria-label="Mobile">
           <div className="container-x flex flex-col gap-1.5 py-4">
             {navLinks.map((l) => {
               const active = isActive(l.href);
@@ -95,6 +95,12 @@ export default function Header() {
                 </Link>
               );
             })}
+            {user &&
+              [{ href: "/library", label: "My Library" }, { href: "/profile", label: "My PIQ & SSB dates" }].map((l) => (
+                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="flex items-center justify-between rounded-xl bg-[#eef3fb] px-4 py-3.5 text-[0.95rem] font-bold uppercase tracking-[0.08em] text-[#0c2556]">
+                  {l.label} <ArrowRight size={18} className="opacity-40" />
+                </Link>
+              ))}
             <Link
               href={ctaHref}
               onClick={() => setOpen(false)}

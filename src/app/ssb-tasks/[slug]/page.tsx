@@ -35,6 +35,7 @@ export default async function StagePage({ params }: { params: Promise<{ slug: st
   const prev = ssbStages[(idx - 1 + ssbStages.length) % ssbStages.length];
   const next = ssbStages[(idx + 1) % ssbStages.length];
   const practiceHref = practiceType[slug] ? `/practice-tests/${practiceType[slug]}` : "/practice-tests";
+  const topic = slug === "personal-interview" ? "Interview" : slug.toUpperCase();
   const name = stage.title.split(": ")[1] ?? stage.title;
 
   return (
@@ -181,6 +182,23 @@ export default async function StagePage({ params }: { params: Promise<{ slug: st
               <p className="mt-1 text-xl font-black">Try {stage.short} Under A Timer</p>
             </div>
             <Link href={practiceHref} className="btn-gold btn-shine !px-7 !py-3.5">Start Practice</Link>
+          </div>
+
+          {/* Related material for this task */}
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              { href: `/downloads?topic=${topic}`, title: "Free files", text: `${stage.short} samples to download` },
+              { href: "/study-material", title: "Premium material", text: "Full sets and guides" },
+              slug === "personal-interview" ? { href: "/profile", title: "My PIQ", text: "Fill it and track your SSB date" } : { href: "/library", title: "My library", text: "Everything you have bought" },
+            ].map((l) => (
+              <Link key={l.title} href={l.href} className="group flex items-center justify-between gap-3 rounded-3xl border border-[#dfe2e8] bg-white p-5 transition hover:-translate-y-1 hover:border-gold">
+                <span>
+                  <span className="block text-base font-black text-[#0c2556]">{l.title}</span>
+                  <span className="block text-sm text-[#4d5b76]">{l.text}</span>
+                </span>
+                <ArrowRight className="shrink-0 text-[#1c4cb0] transition group-hover:translate-x-1" />
+              </Link>
+            ))}
           </div>
 
           {/* Previous / next */}

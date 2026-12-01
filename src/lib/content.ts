@@ -70,10 +70,29 @@ export async function getPost(slug: string): Promise<Post | undefined> {
 // A "Coming soon" entry is hidden once a Drive file with the same title exists.
 export async function getDownloads(): Promise<DownloadItem[]> {
   const [rows, drive] = await Promise.all([fetchCollection("downloads"), getDriveTree()]);
-  const fromDrive: DownloadItem[] = drive.free.map((d) => ({ title: d.title, description: /\.pdf$/i.test(d.name) ? "Free PDF" : "Free PowerPoint", topic: d.topic || "General", file: `/api/files/${d.id}` }));
-  const taken = new Set(fromDrive.map((d) => d.title.toLowerCase()));
-  const rest = (!rows || rows.length === 0 ? builtinDownloads : adminDownloads(rows)).filter((d) => !taken.has(d.title.toLowerCase()));
+  const fromDrive: DownloadItem[] = drive.free.map((d) => ({ title: prettyTitle(d.title), description: /\.pdf$/i.test(d.name) ? "Free PDF" : "Free PowerPoint", topic: d.topic || "General", file: `/api/files/${d.id}`, fileName: d.name }));
+    const admin = !rows || rows.length === 0 ? builtinDownloads : adminDownloads(rows);
+  // Links to the previous website no longer exist, so they are dropped instead of showing a 404.
+  const live = admin.map((d) => (d.file && DEAD_LINK.test(d.file) ? { ...d, file: undefined } : d));
+  // Once Drive has files, placeholder entries without a file are not needed.
+  const rest = fromDrive.length ? live.filter((d) => d.file) : live;
   return [...fromDrive, ...rest];
+}
+
+const DEAD_LINK = /^https?:\/\/(www\.)?ssbmadesimple\.com\/downloads\//i;
+
+// "SSBMadeSimple Army Book FINAL-1-20" -> "Army Book (Free Sample)"
+function prettyTitle(raw: string) {
+  const sample = /FINAL[-\s]*\d+[-\s]*\d+|Free\s*\d*\s*Page|Free\s*Info/i.test(raw);
+  const name = raw
+    .replace(/FINAL[-\s]*\d+[-\s]*\d+|Free\s*\d*\s*Page|Free\s*Info|FINAL/gi, "")
+    .replace(/^\s*(SSBMadeSimple|SSB)\s*/i, "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/Non Verbal/g, "Non-Verbal")
+    .replace(/IO/, "Individual Obstacles")
+    .replace(/\s+/g, " ")
+    .trim();
+  return sample ? `${name} (Free Sample)` : name;
 }
 
 function adminDownloads(rows: Row[]): DownloadItem[] {

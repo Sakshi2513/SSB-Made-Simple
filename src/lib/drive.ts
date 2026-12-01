@@ -4,12 +4,12 @@ import { cacheLife } from "next/cache";
 
 // Reads PDFs from the "SSB Website" Google Drive folder, shared view-only with the service account.
 // Folders: Free Downloads/<topic> (public) and Premium/<product id>/<topics> (buyers only).
-// "Study Material" and "Drafts" are never published.
+// "Study Material" is for buyers only (see content/materialAccess). "Drafts" is never read.
 export type DriveFile = { id: string; name: string; title: string; size: number; modified: string; topic: string };
-export type DriveTree = { free: DriveFile[]; premium: Record<string, DriveFile[]> };
+export type DriveTree = { free: DriveFile[]; material: DriveFile[]; premium: Record<string, DriveFile[]> };
 
 const FOLDER = "application/vnd.google-apps.folder";
-const empty: DriveTree = { free: [], premium: {} };
+const empty: DriveTree = { free: [], material: [], premium: {} };
 
 export function driveConfigured() {
   return Boolean(process.env.GOOGLE_DRIVE_FOLDER_ID && process.env.FIREBASE_ADMIN_CLIENT_EMAIL && process.env.FIREBASE_ADMIN_PRIVATE_KEY);
@@ -81,7 +81,7 @@ const readTopics = async (id: string) => (await walk(id)).sort(natural);
 // Refreshed every two minutes, so new Drive files appear without a redeploy.
 export async function getDriveTree(): Promise<DriveTree> {
   "use cache";
-  cacheLife({ stale: 60, revalidate: 120, expire: 3600 });
+  cacheLife({ stale: 300, revalidate: 180, expire: 86400 });
   if (!driveConfigured()) return empty;
   try {
     const top = await children(process.env.GOOGLE_DRIVE_FOLDER_ID!);
@@ -96,7 +96,7 @@ export async function getDriveTree(): Promise<DriveTree> {
       const packs = (await children(root.id)).filter((e) => e.mimeType === FOLDER);
       await Promise.all(packs.map(async (p) => { premium[p.name.trim()] = await readTopics(p.id); }));
     }
-    return { free: await read("free downloads"), premium };
+    return { free: await read("free downloads"), material: await read("study material"), premium };
   } catch (e) {
     console.error("[drive]", e instanceof Error ? e.message : e);
     return empty;
@@ -114,7 +114,7 @@ export async function streamDriveFile(file: DriveFile, shared: boolean): Promise
   const headers: Record<string, string> = {
     "Content-Type": TYPES[ext(file.name)] ?? "application/octet-stream",
     "Content-Disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(file.name)}`,
-    "Cache-Control": shared ? "public, max-age=300" : "private, no-store",
+    "Cache-Control": shared ? "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400" : "private, no-store",
     "X-Content-Type-Options": "nosniff",
   };
   if (file.size) headers["Content-Length"] = String(file.size);
