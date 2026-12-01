@@ -5,8 +5,8 @@ import Reveal from "@/components/Reveal";
 import { getDownloads } from "@/lib/content";
 
 const premium = [
-  { Icon: Brain, n: "1,000", t: "OIR questions", c: "#3b9cff" },
-  { Icon: ImageIcon, n: "60", t: "TAT images", c: "#ffd21f" },
+  { Icon: Brain, n: "2,000", t: "OIR questions", c: "#3b9cff" },
+  { Icon: ImageIcon, n: "200", t: "TAT images", c: "#ffd21f" },
   { Icon: Flag, n: "GTO", t: "Task drills", c: "#6aa84a" },
   { Icon: MessagesSquare, n: "Interview", t: "Framework", c: "#ff8f1f" },
 ];
