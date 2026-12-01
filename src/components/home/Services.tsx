@@ -99,7 +99,7 @@ export default async function Services() {
                       ))}
                     </ul>
                   </div>
-                  <BookButtons slug={slug} title={book.title} pages={book.pages} shown={8} accent={accent} productId={book.product} price={price} />
+                  <BookButtons slug={slug} pages={book.pages} accent={accent} price={price} />
                 </article>
               </Reveal>
             );

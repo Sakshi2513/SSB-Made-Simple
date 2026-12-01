@@ -41,35 +41,41 @@ export default async function PaidMaterial() {
           <Link href="/library" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1c4cb0] hover:underline"><BookOpen size={15} /> Already bought? Open your library</Link>
         </div>
 
-        <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#10131b] via-[#252b3a] to-[#10131b] p-6 text-white shadow-[0_30px_60px_-30px_rgba(12,37,86,0.85)] md:p-9">
-          <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-gold/25 blur-3xl" aria-hidden="true" />
-          <div className="relative grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-            <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-gold px-3 py-1 text-[0.7rem] font-black uppercase tracking-[0.16em] text-[#0c2556]"><Sparkles size={13} /> Best value · everything included</p>
-              <h3 className="mt-4 text-3xl font-black uppercase leading-[1.05] tracking-tight md:text-4xl">{plan.name}</h3>
-              <p className="mt-2 max-w-xl text-white/75">Every topic below, all four packs, all three service guides and the day-by-day plan. One payment, 90 days of access.</p>
-              <ul className="mt-6 grid max-w-xl grid-cols-3 gap-3 text-center">
-                {[[total, "files"], [topics.length, "topics"], [90, "days access"]].map(([n, l]) => (
-                  <li key={l} className="rounded-2xl border border-white/15 bg-white/[0.07] px-2 py-3"><span className="block text-2xl font-black text-gold">{n}</span><span className="text-xs font-semibold text-white/70">{l}</span></li>
-                ))}
-              </ul>
-              <ul className="mt-6 grid max-w-xl gap-x-6 gap-y-2.5 text-sm font-semibold text-white/90 sm:grid-cols-2">
-                {["OIR, TAT, WAT, SRT and SDT sets", "GTO guides and lecturettes", "Interview framework and questions", "Army, Navy and Air Force guides", "PPDT tests", "Free updates while you have access"].map((x) => (
-                  <li key={x} className="flex items-center gap-2.5"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-[#0c2556]"><Check size={13} strokeWidth={3.4} /></span>{x}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-3xl border border-white/15 bg-white/[0.06] p-6 text-center backdrop-blur">
+        <div className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0c2556] via-[#12306b] to-[#0a1d45] p-5 text-white shadow-[0_30px_60px_-30px_rgba(12,37,86,0.85)] md:p-8">
+          <div className="absolute -left-16 -top-20 h-72 w-72 rounded-full bg-gold/25 blur-3xl" aria-hidden="true" />
+          <div className="absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-[#3b9cff]/25 blur-3xl" aria-hidden="true" />
+          <div className="relative grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-stretch">
+            {/* price card */}
+            <div className="flex flex-col rounded-3xl bg-white p-6 text-center text-[#0c2556] shadow-[0_24px_50px_-24px_rgba(0,0,0,0.7)]">
+              <p className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-[#0c2556] px-3 py-1 text-[0.68rem] font-black uppercase tracking-[0.16em] text-gold"><Sparkles size={12} /> Best value</p>
               {off > 0 && (
-                <div className="flex items-center justify-center gap-2.5">
-                  <s className="text-xl font-bold text-white/55 decoration-red-400 decoration-2"><span className="sr-only">Original price </span>₹{planMrp.toLocaleString("en-IN")}</s>
-                  <span className="rounded-full bg-gradient-to-r from-[#ff5a4d] to-[#ff8a3d] px-3 py-1 text-xs font-black uppercase tracking-wider">{off}% off</span>
+                <div className="mt-4 flex items-center justify-center gap-2.5">
+                  <s className="text-xl font-bold text-[#8a93a6] decoration-red-500 decoration-2"><span className="sr-only">Original price </span>₹{planMrp.toLocaleString("en-IN")}</s>
+                  <span className="rounded-full bg-gradient-to-r from-[#ff5a4d] to-[#ff8a3d] px-3 py-1 text-xs font-black uppercase tracking-wider text-white">{off}% off</span>
                 </div>
               )}
-              <p className="mt-2 text-6xl font-black leading-none text-gold-gradient">₹{plan.price}</p>
-              {packTotal > plan.price && <p className="mt-2 text-sm font-bold text-[#8ee28a]">The four packs alone cost ₹{packTotal.toLocaleString("en-IN")}</p>}
-              <BuyButton productId={plan.id} label="Enroll now" price={plan.price} className="btn-gold btn-shine mt-5 w-full !py-3.5" />
-              <p className="mt-2 text-[0.7rem] text-white/55">Secure payment by Razorpay: UPI, cards and netbanking</p>
+              <p className="mt-2 text-6xl font-black leading-none text-[#0c2556]">₹{plan.price}</p>
+              <p className="mt-1 text-sm font-semibold text-[#4d5b76]">one payment · 90 days access</p>
+              {packTotal > plan.price && <p className="mt-3 rounded-xl bg-[#e4f1dc] px-3 py-2 text-sm font-bold text-[#3d6b24]">The four packs alone cost ₹{packTotal.toLocaleString("en-IN")}</p>}
+              <BuyButton productId={plan.id} label="Enroll now" price={plan.price} className="btn-gold btn-shine mt-auto w-full !py-3.5" />
+              <p className="mt-2 text-[0.7rem] text-[#6b7589]">Secure payment by Razorpay: UPI, cards and netbanking</p>
+            </div>
+
+            {/* what you get */}
+            <div className="flex flex-col">
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-gold">Full program</p>
+              <h3 className="mt-1 text-3xl font-black uppercase leading-[1.05] tracking-tight md:text-4xl">{plan.name}</h3>
+              <p className="mt-2 max-w-xl text-white/75">Every topic below, all four packs, all three service guides and the day-by-day plan.</p>
+              <ul className="mt-5 grid grid-cols-3 gap-3 text-center">
+                {[[total, "files"], [topics.length, "topics"], [90, "days access"]].map(([n, l]) => (
+                  <li key={l} className="rounded-2xl border border-white/15 bg-white/10 px-2 py-3"><span className="block text-2xl font-black text-gold">{n}</span><span className="text-xs font-semibold text-white/75">{l}</span></li>
+                ))}
+              </ul>
+              <ul className="mt-4 grid flex-1 gap-2.5 sm:grid-cols-2">
+                {["OIR, TAT, WAT, SRT and SDT sets", "GTO guides and lecturettes", "Interview framework and questions", "Army, Navy and Air Force guides", "PPDT tests", "Free updates while you have access"].map((x) => (
+                  <li key={x} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.07] px-3 py-2.5 text-sm font-semibold"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold text-[#0c2556]"><Check size={14} strokeWidth={3.4} /></span>{x}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
@@ -99,7 +105,7 @@ export default async function PaidMaterial() {
         </ul>
 
         {/* Service guides, sold separately from the topic packs */}
-        <p className="mb-3 mt-8 text-sm font-extrabold uppercase tracking-wider text-[#4d5b76]">Or buy a service guide <span className="ml-1 font-semibold normal-case tracking-normal text-[#6b7589]">· {UPDATED}</span></p>
+        <p id="guides" className="mb-3 mt-8 scroll-mt-28 text-sm font-extrabold uppercase tracking-wider text-[#4d5b76]">Or buy a service guide <span className="ml-1 font-semibold normal-case tracking-normal text-[#6b7589]">· {UPDATED}</span></p>
         <ul className="grid gap-4 md:grid-cols-2">
           {books.map((b) => {
             const p = products.find((x) => x.id === b.product)?.price ?? 59;

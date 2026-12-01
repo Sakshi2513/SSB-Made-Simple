@@ -9,28 +9,22 @@ import { ChevronLeft, ChevronRight, Download, Lock, X } from "lucide-react";
 type Props = { slug: string; title: string; pages: number; shown: number; accent: string; productId: string; price: number };
 
 // Cover thumbnail, three buttons and a full-screen page viewer for the first pages of a book.
-export function BookButtons({ slug, title, pages, shown, accent, productId, price }: Props) {
-  const [open, setOpen] = useState(false);
+export function BookButtons({ slug, pages, accent, price }: { slug: string; pages: number; accent: string; price: number }) {
   return (
-    <>
-      {/* One slim glass bar at the bottom of the card. */}
-      <button onClick={() => setOpen(true)} aria-label={`Preview ${title}`} className="group/bar absolute inset-x-5 bottom-5 z-10 flex items-center gap-3.5 rounded-2xl border border-white/25 bg-black/70 p-2.5 pr-4 text-left transition hover:border-white/50 hover:bg-black/80">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/books/${slug}/thumb.webp`} alt="" width={44} height={62} loading="lazy" className="h-[62px] w-11 shrink-0 rounded-[4px] object-cover shadow-lg ring-1 ring-white/30" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[0.7rem] font-extrabold uppercase tracking-[0.16em]" style={{ color: accent }}>Complete guide · {pages} pages</span>
-          <span className="block truncate text-sm font-bold text-white">Read the first {shown} pages free</span>
-          <span className="mt-0.5 inline-flex items-center gap-1 text-[0.68rem] font-semibold text-white/70"><span className="h-1.5 w-1.5 rounded-full bg-[#6ee07a]" aria-hidden="true" />{UPDATED}</span>
-        </span>
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#0c2556] transition group-hover/bar:translate-x-0.5" style={{ background: accent }}><ChevronRight size={18} /></span>
-      </button>
-
-      {open && <Viewer slug={slug} title={title} pages={pages} shown={shown} accent={accent} productId={productId} price={price} onClose={() => setOpen(false)} />}
-    </>
+    <Link href="/study-material#guides" aria-label={`Get the ${slug} guide in Study Material`} className="group/bar absolute inset-x-5 bottom-5 z-10 flex items-center gap-3.5 rounded-2xl border border-white/25 bg-black/70 p-2.5 pr-4 text-left transition hover:border-white/50 hover:bg-black/80">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/books/${slug}/thumb.webp`} alt="" width={44} height={62} loading="lazy" className="h-[62px] w-11 shrink-0 rounded-[4px] object-cover shadow-lg ring-1 ring-white/30" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[0.7rem] font-extrabold uppercase tracking-[0.16em]" style={{ color: accent }}>Complete guide · {pages} pages</span>
+        <span className="block truncate text-sm font-bold text-white">Get it in Study Material · ₹{price}</span>
+        <span className="mt-0.5 inline-flex items-center gap-1 text-[0.68rem] font-semibold text-white/70"><span className="h-1.5 w-1.5 rounded-full bg-[#6ee07a]" aria-hidden="true" />{UPDATED}</span>
+      </span>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#0c2556] transition group-hover/bar:translate-x-0.5" style={{ background: accent }}><ChevronRight size={18} /></span>
+    </Link>
   );
 }
 
-// A plain button that opens the same viewer. Used on the Books page.
+// A plain button that opens the page viewer. Used on the Books page.
 export function PreviewButton({ slug, title, pages, shown, accent, productId, price, className = "", children }: Props & { className?: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
