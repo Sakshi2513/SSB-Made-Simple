@@ -4,7 +4,7 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, s
 import { db } from "@/lib/firebase";
 
 export type PiqData = Record<string, string>;
-export type Attempt = { id: string; ssbDate: string; board: string; entry: string; batch: string; chest: string; roll: string; result: string; notes: string; data: PiqData; done: number[] };
+export type Attempt = { id: string; ssbDate: string; board: string; service: string; entry: string; course: string; goal: string; batch: string; chest: string; roll: string; result: string; notes: string; data: PiqData; done: number[] };
 export type Master = { data: PiqData; consent: boolean };
 
 // piq/{uid} holds the master form; piq/{uid}/attempts/{id} holds one copy per SSB entry.
@@ -26,7 +26,10 @@ const toAttempt = (id: string, d: Record<string, unknown>): Attempt => ({
   id,
   ssbDate: String(d.ssbDate ?? ""),
   board: String(d.board ?? ""),
+  service: String(d.service ?? ""),
   entry: String(d.entry ?? ""),
+  course: String(d.course ?? ""),
+  goal: String(d.goal ?? ""),
   batch: String(d.batch ?? ""),
   chest: String(d.chest ?? ""),
   roll: String(d.roll ?? ""),

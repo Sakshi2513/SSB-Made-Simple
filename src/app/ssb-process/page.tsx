@@ -105,7 +105,7 @@ export default function SSBProcessPage() {
             </ul>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/ssb-tasks" className="btn-gold btn-shine !px-7 !py-3.5">Explore The Eight Tasks</Link>
-              <Link href="/study-material#free" className="btn-ghost !px-7 !py-3.5">Free Downloads</Link>
+              <Link href="/study-material#free" className="btn-ghost !px-7 !py-3.5">Free Material</Link>
             </div>
           </div>
         </div>

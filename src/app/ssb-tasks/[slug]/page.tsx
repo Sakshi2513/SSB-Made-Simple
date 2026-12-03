@@ -178,7 +178,7 @@ export default async function StagePage({ params }: { params: Promise<{ slug: st
             {[
               { href: `/study-material?topic=${topic}#free`, title: "Free files", text: `${stage.short} samples to download` },
               { href: "/study-material", title: "Premium material", text: "Full sets and guides" },
-              slug === "personal-interview" ? { href: "/profile", title: "My PIQ", text: "Fill it and track your SSB date" } : { href: "/library", title: "My library", text: "Everything you have bought" },
+              slug === "personal-interview" ? { href: "/profile", title: "My PIQ", text: "Fill it and track your SSB date" } : { href: "/profile/library", title: "My library", text: "Everything you have bought" },
             ].map((l) => (
               <Link key={l.title} href={l.href} className="group flex items-center justify-between gap-3 rounded-3xl border border-[#dfe2e8] bg-white p-5 transition hover:-translate-y-1 hover:border-gold">
                 <span>

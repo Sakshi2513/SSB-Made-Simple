@@ -6,6 +6,7 @@ import { Printer } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { cellKey, piqSections } from "@/content/piq";
 import { loadAttempt, loadMaster, type Attempt, type PiqData } from "@/lib/piqStore";
+import { services } from "@/components/piq/MissionCard";
 import { goldBtn } from "@/components/admin/ui";
 
 const cell = "border border-black px-1.5 py-1 align-top";
@@ -40,6 +41,9 @@ export default function PiqPrint() {
       <article className="mx-auto max-w-[190mm] bg-white p-6 text-[11px] leading-snug text-black print:max-w-none print:p-0" style={{ fontFamily: '"Times New Roman", serif' }}>
         <p className="text-center font-bold underline">CONFIDENTIAL (PRACTICE COPY)</p>
         <h1 className="mb-3 text-center text-base font-bold">PERSONAL INFORMATION QUESTIONNAIRE</h1>
+        {attempt && (
+          <p className="mb-2 font-bold">{[services[attempt.service]?.name, attempt.entry, attempt.course, attempt.ssbDate && `SSB date: ${attempt.ssbDate}`].filter(Boolean).join("  |  ")}</p>
+        )}
         <table className="w-full border-collapse">
           <tbody>
             <tr>{["1. Selection Board (No. and Place)", "Batch No.", "Chest No.", "UPSC / Other Roll No."].map((h) => <td key={h} className={`${cell} font-bold`}>{h}</td>)}</tr>

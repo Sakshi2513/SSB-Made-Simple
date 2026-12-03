@@ -77,7 +77,7 @@ export default function SSBTasksPage() {
             >
               <span>
                 <span className="block text-xs font-bold uppercase tracking-[0.2em]">Start With Free Files</span>
-                <span className="mt-1 block text-2xl font-black">Browse The Free Downloads</span>
+                <span className="mt-1 block text-2xl font-black">Browse The Free Material</span>
               </span>
               <ArrowRight className="shrink-0 transition group-hover:translate-x-1" />
             </Link>

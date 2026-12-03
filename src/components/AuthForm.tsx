@@ -39,7 +39,7 @@ export default function AuthForm() {
     try {
       await fn();
       const next = new URLSearchParams(window.location.search).get("next");
-      router.push(next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/dashboard");
+      router.push(next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/profile");
     } catch (e) {
       setError(friendly(e));
     } finally {

@@ -56,7 +56,7 @@ export default async function Material() {
               </div>
 
               <Link href="/study-material#free" className="group mt-6 inline-flex w-fit items-center gap-2 rounded-xl bg-[#0c2556] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#143a82]">
-                Browse all free downloads <ArrowRight size={16} className="transition group-hover:translate-x-1" />
+                Browse all free material <ArrowRight size={16} className="transition group-hover:translate-x-1" />
               </Link>
             </div>
           </Reveal>

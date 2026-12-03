@@ -67,7 +67,7 @@ export default function ReceiptView() {
   }, [demo, user, order]);
 
   if (!demo && (loading || pay === undefined)) return <p className="py-16 text-center text-[#6b7589]">Loading receipt...</p>;
-  if (!pay) return <p className="py-16 text-center text-[#4d5b76]">Receipt not found. <Link href="/library" className="font-bold text-[#1c4cb0]">Back to My Library</Link></p>;
+  if (!pay) return <p className="py-16 text-center text-[#4d5b76]">Receipt not found. <Link href="/profile/library" className="font-bold text-[#1c4cb0]">Back to My Library</Link></p>;
 
   const product = getBuiltinProduct(pay.productId);
   const access = product ? (product.durationDays > 0 ? `${product.durationDays} days access` : "Lifetime access") : "Access in My Library";
@@ -198,7 +198,7 @@ export default function ReceiptView() {
 
       <div className="mt-5 flex flex-wrap gap-3 print:hidden">
         <button onClick={() => window.print()} className="btn-gold btn-shine"><Printer size={16} /> Download PDF / Print</button>
-        <Link href="/library" className="btn-outline">Back to My Library</Link>
+        <Link href="/profile/library" className="btn-outline">Back to My Library</Link>
         <p className="w-full text-xs text-[#6b7589]">In the print window, choose <b>Save as PDF</b> as the destination. Turn off &quot;Headers and footers&quot; for the cleanest page.</p>
       </div>
     </div>

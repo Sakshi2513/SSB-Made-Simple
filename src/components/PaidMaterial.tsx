@@ -99,15 +99,17 @@ export default async function PaidMaterial() {
     <div className="space-y-10">
       {/* 1. Plan and packs */}
       <section aria-labelledby="choose">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#1c4cb0]">Premium study material</p>
-            <h2 id="choose" className="mt-1 text-xl font-black text-[#0c2556]">Choose how you want to unlock it</h2>
+        <div className="overflow-hidden rounded-3xl border border-[#c9d6ef] bg-white shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)]">
+        <div className="flex min-h-[8.5rem] items-center justify-between gap-3 bg-gradient-to-r from-[#0c2556] to-[#1c4cb0] p-5 text-white">
+          <div className="min-w-0">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-gold">Premium study material</p>
+            <h2 id="choose" className="mt-1 text-2xl font-black leading-tight">Choose how to unlock</h2>
+            <Link href="/profile/library" className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">Already bought? Open your library</Link>
           </div>
-          <Link href="/library" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1c4cb0] hover:underline"><BookOpen size={15} /> Already bought? Open your library</Link>
+          <BookOpen size={44} className="shrink-0 text-gold" aria-hidden="true" />
         </div>
-
-        <div className="relative mt-4 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0c2556] via-[#12306b] to-[#0a1d45] p-5 text-white shadow-[0_24px_44px_-28px_rgba(12,37,86,0.85)]">
+        <div className="bg-[#f8faff] p-4">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0c2556] via-[#12306b] to-[#0a1d45] p-5 text-white shadow-[0_24px_44px_-28px_rgba(12,37,86,0.85)]">
           <div className="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-gold/25 blur-3xl" aria-hidden="true" />
           <div className="relative flex flex-wrap items-start justify-between gap-x-5 gap-y-3">
             <div className="min-w-0">
@@ -159,6 +161,8 @@ export default async function PaidMaterial() {
         </ul>
 
         {guidesBlock}
+        </div>
+        </div>
       </section>
 
       {/* 2. What is inside */}

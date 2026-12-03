@@ -3,14 +3,15 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Lightbulb, Save } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Circle, Lightbulb, Printer, Save } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { cellKey, entryTypes, piqProgress, piqSections, results } from "@/content/piq";
+import { cellKey, piqProgress, piqSections, results } from "@/content/piq";
 import { loadAttempt, loadMaster, saveMaster, updateAttempt, type Attempt, type PiqData } from "@/lib/piqStore";
+import { panel, started } from "@/components/piq/MissionCard";
 import { ghostBtn, goldBtn, inputCls, labelCls } from "@/components/admin/ui";
 
-const card = "rounded-3xl border border-[#dfe6f2] bg-white p-5 shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)] md:p-6";
-const attemptFields = [["ssbDate", "Date of SSB"], ["board", "Selection board (no. and place)"], ["entry", "Entry"], ["batch", "Batch no."], ["chest", "Chest no."], ["roll", "UPSC / other roll no."]] as const;
+const card = `${panel} p-5 md:p-6`;
+const attemptFields = [["ssbDate", "Date of SSB"], ["board", "Selection board (no. and place)"], ["entry", "Entry"], ["course", "Course"], ["batch", "Batch no."], ["chest", "Chest no."], ["roll", "UPSC / other roll no."]] as const;
 
 export default function PiqForm() {
   const { user, loading } = useAuth();
@@ -38,6 +39,11 @@ export default function PiqForm() {
       setData(a.data);
     })().catch((e) => setMsg(e.message));
   }, [user, attemptId]);
+
+  const ready = data !== null;
+  useEffect(() => {
+    if (ready && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [ready]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -69,23 +75,50 @@ export default function PiqForm() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+      <aside className="sticky top-[69px] z-20 min-w-0 lg:top-24">
+        <div className={`${panel} overflow-hidden`}>
+          <div className="hidden border-b border-slate-200 p-4 lg:block">
+            <p className="text-sm font-extrabold text-slate-900">{attempt ? `SSB entry: ${attempt.ssbDate}` : "Master PIQ"}</p>
+            <p className="mt-0.5 text-xs font-semibold text-slate-500">{piqProgress(data)}% complete</p>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#1c4cb0] transition-all" style={{ width: `${piqProgress(data)}%` }} /></div>
+          </div>
+          <nav aria-label="PIQ sections" className="flex gap-1 overflow-x-auto p-2 lg:max-h-[calc(100vh-16rem)] lg:flex-col lg:overflow-y-auto">
+            {piqSections.map((s) => (
+              <a key={s.id} href={`#piq-${s.id}`} className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 lg:whitespace-normal">
+                {started(data, s) ? <CheckCircle2 size={16} className="shrink-0 text-emerald-600" /> : <Circle size={16} className="shrink-0 text-slate-300" />} {s.title}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </aside>
+
+      <div className="min-w-0 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/profile" className={ghostBtn}><ArrowLeft size={15} /> My PIQ</Link>
-        <p className="font-bold text-[#0c2556]">{attempt ? `SSB entry: ${attempt.ssbDate}` : "Master PIQ"} · {piqProgress(data)}% complete</p>
+        <Link href="/profile" className={ghostBtn}><ArrowLeft size={15} /> My profile</Link>
+        <p className="text-sm font-bold text-slate-600 lg:hidden">{piqProgress(data)}% complete</p>
+        <Link href={attempt ? `/profile/print?attempt=${attempt.id}` : "/profile/print"} className={ghostBtn}><Printer size={15} /> Print</Link>
       </div>
 
       {attempt && (
         <div className={card}>
-          <h2 className="text-lg font-black text-[#0c2556]">1. This SSB entry</h2>
+          <h2 className="text-base font-extrabold text-slate-900">1. This SSB entry</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {attemptFields.map(([k, label]) => (
               <div key={k}>
                 <label className={labelCls} htmlFor={k}>{label}</label>
-                <input id={k} list={k === "entry" ? "entry-types" : undefined} type={k === "ssbDate" ? "date" : "text"} className={inputCls} value={attempt[k]} onChange={(e) => { setAttempt({ ...attempt, [k]: e.target.value }); setDirty(true); }} />
+                <input id={k} type={k === "ssbDate" ? "date" : "text"} className={inputCls} value={attempt[k]} onChange={(e) => { setAttempt({ ...attempt, [k]: e.target.value }); setDirty(true); }} />
               </div>
             ))}
-            <datalist id="entry-types">{entryTypes.map((t) => <option key={t} value={t} />)}</datalist>
+            <div>
+              <label className={labelCls} htmlFor="service">Service</label>
+              <select id="service" className={inputCls} value={attempt.service} onChange={(e) => { setAttempt({ ...attempt, service: e.target.value }); setDirty(true); }}>
+                <option value="">Select</option>
+                <option value="army">Army</option>
+                <option value="navy">Navy</option>
+                <option value="iaf">Air Force</option>
+              </select>
+            </div>
             <div>
               <label className={labelCls} htmlFor="result">Result</label>
               <select id="result" className={inputCls} value={attempt.result} onChange={(e) => { setAttempt({ ...attempt, result: e.target.value }); setDirty(true); }}>
@@ -102,8 +135,8 @@ export default function PiqForm() {
       )}
 
       {piqSections.map((s) => (
-        <section key={s.id} className={card}>
-          <h2 className="text-lg font-black text-[#0c2556]">{s.no}. {s.title}</h2>
+        <section key={s.id} id={`piq-${s.id}`} className={`${card} scroll-mt-44 lg:scroll-mt-24`}>
+          <h2 className="text-base font-extrabold text-slate-900">{s.no}. {s.title}</h2>
           {s.tip && <p className="mt-2 flex items-start gap-2 rounded-xl bg-[#fff8e1] p-3 text-sm text-[#6b5200]"><Lightbulb size={16} className="mt-0.5 shrink-0" /> {s.tip}</p>}
           {s.fields && (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -153,9 +186,10 @@ export default function PiqForm() {
         <span>I agree that SSB Made Simple may store these details, and that the SSB Made Simple mentor (admin) may view my PIQ, SSB entries and notes to guide me. See the <Link href="/privacy-policy" className="font-bold text-[#1c4cb0] underline">privacy policy</Link>.</span>
       </label>
 
-      <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe6f2] bg-white/95 p-3 shadow-lg md:bottom-4">
+      <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe6f2] bg-white/95 p-3 shadow-lg md:bottom-4 md:pr-20">
         <p role="status" className="text-sm font-bold text-[#0c2556]">{msg || (dirty ? "You have unsaved changes." : "")}</p>
         <button onClick={save} className={goldBtn}><Save size={16} /> Save PIQ</button>
+      </div>
       </div>
     </div>
   );

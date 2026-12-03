@@ -55,7 +55,7 @@ export default function MobileNav() {
     >
       <ul className="grid grid-cols-5">
         {mobileTabs.map((tab) => {
-          const t = tab.href === "/login" && user ? { ...tab, href: "/dashboard" } : tab;
+          const t = tab.href === "/login" && user ? { ...tab, href: "/profile" } : tab;
           const Icon = icons[t.icon];
           const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           const showDot = t.href === "/notifications" && unread && !active;

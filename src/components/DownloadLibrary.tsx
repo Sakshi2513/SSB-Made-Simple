@@ -100,7 +100,7 @@ export default function DownloadLibrary({ items, limit, compact }: { items: Down
             );
           })}
         </ul>
-        {user && <p className="mt-3 text-xs font-semibold text-[#4d5b76]">Saved in <Link href="/library#downloads" className="font-bold text-[#1c4cb0] hover:underline">My Downloads</Link></p>}
+        {user && <p className="mt-3 text-xs font-semibold text-[#4d5b76]">Saved in <Link href="/profile/library#downloads" className="font-bold text-[#1c4cb0] hover:underline">My Downloads</Link></p>}
       </div>
     );
   }
@@ -131,7 +131,7 @@ export default function DownloadLibrary({ items, limit, compact }: { items: Down
 
       {error && <p role="alert" className="mt-3 text-sm font-bold text-red-600">{error}</p>}
       {!user && <p className="mt-3 text-sm font-semibold text-[#4d5b76]">Log in free to download.</p>}
-      {user && !limit && <p className="mt-3 text-sm font-semibold text-[#4d5b76]">Everything you download is saved in <Link href="/library#downloads" className="font-bold text-[#1c4cb0] hover:underline">My Downloads</Link>.</p>}
+      {user && !limit && <p className="mt-3 text-sm font-semibold text-[#4d5b76]">Everything you download is saved in <Link href="/profile/library#downloads" className="font-bold text-[#1c4cb0] hover:underline">My Downloads</Link>.</p>}
       {shown.length === 0 && <p className="py-10 text-center text-sm text-[#6b7589]">No files found.</p>}
       <div className="mt-4 gap-4 md:columns-2">
         {topics.filter((t) => shown.some((d) => top(d) === t)).map((t) => (

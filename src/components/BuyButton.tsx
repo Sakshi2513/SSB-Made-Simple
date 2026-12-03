@@ -55,7 +55,7 @@ export default function BuyButton({ productId, label = "Buy now", className = ""
         theme: { color: "#0c2556" },
         handler: async (r: Record<string, string>) => {
           const v = await fetch("/api/payments/verify", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` }, body: JSON.stringify(r) });
-          if (v.ok) router.push("/library?paid=1");
+          if (v.ok) router.push("/profile/library?paid=1");
           else setMsg(((await v.json().catch(() => ({}))) as { error?: string }).error || "Payment received but unlocking is delayed. It will appear in My Library shortly, or contact us on WhatsApp.");
           setBusy(false);
         },

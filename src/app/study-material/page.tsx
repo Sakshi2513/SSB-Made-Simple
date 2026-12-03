@@ -24,7 +24,7 @@ export default async function StudyMaterialPage() {
             <div className="min-w-0"><PaidMaterial /></div>
             <StickySide id="free" className="scroll-mt-28 space-y-4">
               <div className="overflow-hidden rounded-3xl border border-[#f0d577] bg-white shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)]">
-                <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-[#ffe985] to-[#ffc800] p-5 text-[#0c2556]">
+                <div className="flex min-h-[8.5rem] items-center justify-between gap-3 bg-gradient-to-r from-[#ffe985] to-[#ffc800] p-5 text-[#0c2556]">
                   <div>
                     <p className="text-xs font-black uppercase tracking-[0.18em]">Free zone</p>
                     <h2 className="mt-1 text-2xl font-black leading-tight">{downloads.filter((d) => d.file).length} free files</h2>
