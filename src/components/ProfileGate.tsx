@@ -7,20 +7,20 @@ import { doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebase";
 import { entryTypes } from "@/content/piq";
-import { hasBasicDetails, validPhone } from "@/content/basicDetails";
+import { ageFrom, hasBasicDetails, validPhone } from "@/content/basicDetails";
 
 const input = "w-full rounded-xl border border-[#dfe6f2] bg-[#f6f8fc] px-3.5 py-2.5 text-sm font-medium text-[#0c2556] outline-none focus:border-[#1c4cb0] focus:bg-white";
 const label = "mb-1 block text-xs font-bold uppercase tracking-wider text-[#4d5b76]";
 const open = ["/login", "/privacy-policy", "/terms", "/refund-policy", "/contact"];
 
-type Details = { name: string; phone: string; targetExam: string; city: string; state: string; dob: string; updatesConsent: boolean };
+type Details = { name: string; phone: string; targetExam: string; city: string; state: string; dob: string; updatesConsent: boolean; parentConsent: boolean };
 
 // Any logged-in user with missing basic details must fill them before using the site.
 export default function ProfileGate() {
   const { user, signOut } = useAuth();
   const pathname = usePathname();
   const [need, setNeed] = useState(false);
-  const [form, setForm] = useState<Details>({ name: "", phone: "", targetExam: "", city: "", state: "", dob: "", updatesConsent: false });
+  const [form, setForm] = useState<Details>({ name: "", phone: "", targetExam: "", city: "", state: "", dob: "", updatesConsent: false, parentConsent: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -55,6 +55,10 @@ export default function ProfileGate() {
     const clean = { ...form, name: form.name.trim(), phone: validPhone(form.phone), targetExam: form.targetExam.trim(), city: form.city.trim(), state: form.state.trim() };
     if (!clean.phone) return setError("Enter a valid 10-digit mobile number.");
     if (!hasBasicDetails(clean)) return setError("Please fill every field.");
+    const age = ageFrom(clean.dob);
+    if (age < 13) return setError("You must be at least 13 to use this service.");
+    if (age < 18 && !clean.parentConsent) return setError("Please confirm your parent or guardian's permission.");
+    if (age < 18) clean.updatesConsent = false;
     setBusy(true);
     setError("");
     try {
@@ -80,11 +84,17 @@ export default function ProfileGate() {
           <div><label className={label} htmlFor="g-city">City</label><input id="g-city" required className={input} value={form.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" /></div>
           <div><label className={label} htmlFor="g-state">State</label><input id="g-state" required className={input} value={form.state} onChange={(e) => set("state", e.target.value)} autoComplete="address-level1" /></div>
         </div>
-        <label className="mt-4 flex items-start gap-2.5 text-sm text-[#33415c]">
+        {form.dob && ageFrom(form.dob) < 18 && (
+          <label className="mt-4 flex items-start gap-2.5 rounded-xl bg-[#fff6d8] p-3 text-sm font-semibold text-[#33415c]">
+            <input type="checkbox" required checked={form.parentConsent} onChange={(e) => set("parentConsent", e.target.checked)} className="mt-1" />
+            <span>I am under 18. My parent or guardian has read the privacy policy and agrees to my using this service.</span>
+          </label>
+        )}
+        <label hidden={Boolean(form.dob) && ageFrom(form.dob) < 18} className="mt-4 flex items-start gap-2.5 text-sm text-[#33415c] [&[hidden]]:hidden">
           <input type="checkbox" checked={form.updatesConsent} onChange={(e) => set("updatesConsent", e.target.checked)} className="mt-1" />
           <span>Send me SSB updates and offers by WhatsApp, phone or email (optional).</span>
         </label>
-        <p className="mt-3 text-xs text-[#6b7589]">We store these details as described in our <Link href="/privacy-policy" className="font-bold text-[#1c4cb0] underline">privacy policy</Link>. If you are under 18, fill this with a parent or guardian&apos;s permission.</p>
+        <p className="mt-3 text-xs text-[#6b7589]">We store these details as described in our <Link href="/privacy-policy" className="font-bold text-[#1c4cb0] underline">privacy policy</Link>.</p>
         {error && <p role="alert" className="mt-3 text-sm font-bold text-red-600">{error}</p>}
         <button disabled={busy} className="btn-gold mt-4 w-full !py-3">{busy ? "Saving..." : "Save and continue"}</button>
         <button type="button" onClick={() => signOut()} className="mt-3 w-full text-sm font-bold text-[#6b7589] hover:underline">Log out</button>

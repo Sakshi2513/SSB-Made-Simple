@@ -46,7 +46,7 @@ export default function DashboardPage() {
         <div className="card">
           <h2 className="font-display text-xl font-semibold">Free downloads</h2>
           <p className="mt-2 text-sm text-muted">Sample PDFs and slides for every SSB test.</p>
-          <Link href="/downloads" className="btn-primary mt-3">Open downloads</Link>
+          <Link href="/study-material#free" className="btn-primary mt-3">Open downloads</Link>
         </div>
         <div className="card">
           <h2 className="font-display text-xl font-semibold">My Library</h2>

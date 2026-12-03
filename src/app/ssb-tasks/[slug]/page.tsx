@@ -66,7 +66,7 @@ export default async function StagePage({ params }: { params: Promise<{ slug: st
             ))}
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={`/downloads?topic=${topic}`} className="btn-gold btn-shine !px-7 !py-3.5">
+            <Link href={`/study-material?topic=${topic}#free`} className="btn-gold btn-shine !px-7 !py-3.5">
               Free {stage.short} Files
             </Link>
             <Link href="/ssb-tasks" className="btn-ghost !px-7 !py-3.5">
@@ -176,7 +176,7 @@ export default async function StagePage({ params }: { params: Promise<{ slug: st
           {/* Related material for this task */}
           <div className="grid gap-4 sm:grid-cols-3">
             {[
-              { href: `/downloads?topic=${topic}`, title: "Free files", text: `${stage.short} samples to download` },
+              { href: `/study-material?topic=${topic}#free`, title: "Free files", text: `${stage.short} samples to download` },
               { href: "/study-material", title: "Premium material", text: "Full sets and guides" },
               slug === "personal-interview" ? { href: "/profile", title: "My PIQ", text: "Fill it and track your SSB date" } : { href: "/library", title: "My library", text: "Everything you have bought" },
             ].map((l) => (

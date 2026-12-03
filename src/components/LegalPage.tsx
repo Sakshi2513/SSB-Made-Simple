@@ -9,7 +9,7 @@ export default function LegalPage({
 }) {
   return (
     <>
-      <PageHero title={title} subtitle="Last updated: November 2026 (draft, to be reviewed before launch)" />
+      <PageHero title={title} subtitle="Last updated: December 2026" />
       <section className="container-x max-w-3xl space-y-6 py-12">
         {sections.map((s) => (
           <div key={s.heading}>

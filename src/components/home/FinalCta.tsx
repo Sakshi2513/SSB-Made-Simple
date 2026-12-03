@@ -41,7 +41,7 @@ export default function FinalCta() {
           </ul>
           <div className="mt-8 flex flex-wrap gap-3">
             <BuyButton productId="plan-30day" label="Start your SSB journey" className="btn-gold btn-shine !px-8 !py-4" />
-            <Link href="/downloads" className="btn-ghost !px-8 !py-4"><Download size={18} /> Explore free material</Link>
+            <Link href="/study-material#free" className="btn-ghost !px-8 !py-4"><Download size={18} /> Explore free material</Link>
           </div>
         </Reveal>
       </div>

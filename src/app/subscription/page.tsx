@@ -48,7 +48,7 @@ export default async function SubscriptionPage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/downloads" className="btn-outline mt-7 w-full !py-3.5"><Download size={18} /> Get Free Material</Link>
+              <Link href="/study-material#free" className="btn-outline mt-7 w-full !py-3.5"><Download size={18} /> Get Free Material</Link>
             </div>
 
             {/* Full program */}

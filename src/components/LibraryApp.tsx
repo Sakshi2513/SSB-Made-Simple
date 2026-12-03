@@ -8,6 +8,7 @@ import { CheckCircle2, Download, FileText, Lock, PlayCircle, Receipt, ShoppingBa
 import { auth, db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import Article from "@/components/Article";
+import MyDownloads from "@/components/MyDownloads";
 import { builtinProducts } from "@/content/products";
 
 type Item = { id: string; kind: string; title: string; description: string; url: string; body: string; order: number };
@@ -167,6 +168,8 @@ export default function LibraryApp() {
           </ul>
         </section>
       ))}
+
+      <MyDownloads />
 
       {purchases.length > 0 && (
         <section className="rounded-3xl border border-[#dfe6f2] bg-white p-5 shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)] md:p-6">

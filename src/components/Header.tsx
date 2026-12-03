@@ -96,7 +96,7 @@ export default function Header() {
               );
             })}
             {user &&
-              [{ href: "/library", label: "My Library" }, { href: "/profile", label: "My PIQ & SSB dates" }].map((l) => (
+              [{ href: "/library", label: "My Library" }, { href: "/library#downloads", label: "My Downloads" }, { href: "/profile", label: "My PIQ & SSB dates" }].map((l) => (
                 <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="flex items-center justify-between rounded-xl bg-[#eef3fb] px-4 py-3.5 text-[0.95rem] font-bold uppercase tracking-[0.08em] text-[#0c2556]">
                   {l.label} <ArrowRight size={18} className="opacity-40" />
                 </Link>

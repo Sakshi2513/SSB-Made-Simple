@@ -72,7 +72,7 @@ export default function SSBTasksPage() {
               <ArrowRight className="shrink-0 text-gold transition group-hover:translate-x-1" />
             </Link>
             <Link
-              href="/downloads"
+              href="/study-material#free"
               className="group flex items-center justify-between gap-4 rounded-3xl bg-gradient-to-br from-[#ffe985] to-[#ffc800] p-7 text-[#0c2556] transition hover:-translate-y-1"
             >
               <span>

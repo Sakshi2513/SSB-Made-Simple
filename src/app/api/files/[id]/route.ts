@@ -1,6 +1,7 @@
 import { hasBasicDetails } from "@/content/basicDetails";
 import { adminAuth, adminConfigured, adminDb } from "@/lib/firebaseAdmin";
 import { getDriveTree, streamDriveFile } from "@/lib/drive";
+import { logDownload } from "@/lib/downloadLog";
 
 // Free files still need a logged-in user who has given the basic details.
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -20,5 +21,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const tree = await getDriveTree();
   const file = tree.free.find((f) => f.id === id);
   if (!file) return Response.json({ error: "File not found." }, { status: 404 });
-  return streamDriveFile(file, false);
+  const res = await streamDriveFile(file, false);
+  if (res.ok) await logDownload(uid, file, false);
+  return res;
 }

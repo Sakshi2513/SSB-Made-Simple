@@ -2,7 +2,7 @@ import "server-only";
 import { adminAuth, adminConfigured, adminDb } from "@/lib/firebaseAdmin";
 
 // Verifies the logged-in user on the server and returns the product ids they can open right now.
-export async function ownedProducts(req: Request): Promise<{ owned: Set<string>; admin: boolean } | Response> {
+export async function ownedProducts(req: Request): Promise<{ owned: Set<string>; admin: boolean; uid: string } | Response> {
   if (!adminConfigured()) return Response.json({ error: "Not configured." }, { status: 503 });
   const idToken = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!idToken) return Response.json({ error: "Please log in." }, { status: 401 });
@@ -22,5 +22,5 @@ export async function ownedProducts(req: Request): Promise<{ owned: Set<string>;
     const expires = d.data().expiresAt as { toMillis(): number } | null | undefined;
     if (!expires || expires.toMillis() > now) owned.add(String(d.data().productId));
   }
-  return { owned, admin: user.data()?.role === "admin" };
+  return { owned, uid, admin: user.data()?.role === "admin" };
 }

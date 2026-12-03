@@ -14,7 +14,7 @@ export default async function SearchPage() {
     ...ssbStages.map((s) => ({ title: s.title, text: `${s.summary} ${s.what.join(" ")}`, href: `/ssb-tasks/${s.slug}`, type: "SSB Task" })),
     ...materials.map((m) => ({ title: m.title, text: `${m.summary} ${m.tags?.join(" ") ?? ""} ${m.body.join(" ")}`, href: `/study-material/${m.slug}`, type: "Study Material" })),
     ...posts.map((p) => ({ title: p.title, text: `${p.excerpt} ${p.tags?.join(" ") ?? ""} ${p.body.join(" ")}`, href: `/blog/${p.slug}`, type: "Blog" })),
-    ...downloads.map((d) => ({ title: d.title, text: d.description, href: "/downloads", type: "Download" })),
+    ...downloads.map((d) => ({ title: d.title, text: d.description, href: "/study-material#free", type: "Download" })),
   ];
   return (
     <>

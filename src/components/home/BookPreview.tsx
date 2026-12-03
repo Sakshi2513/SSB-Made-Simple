@@ -65,7 +65,7 @@ function Viewer({ slug, title, pages, shown, accent, productId, price, onClose }
       <div className="flex items-center justify-between gap-3 px-4 py-3 text-white">
         <p className="min-w-0 truncate text-sm font-extrabold">{title} <span className="font-medium text-white/60">· {i < last ? `Page ${i + 1} of ${pages}` : "End of preview"} · {UPDATED}</span></p>
         <div className="ml-auto hidden items-center gap-2 sm:flex">
-          <Link href="/downloads?topic=General" onClick={onClose} className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold hover:bg-white/10"><Download size={14} /> Free sample</Link>
+          <a href="/study-material?topic=General#free" onClick={onClose} className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold hover:bg-white/10"><Download size={14} /> Free sample</a>
           <BuyButton productId={productId} label={`Buy full book ₹${price}`} price={price} className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3 py-1.5 text-xs font-black text-[#0c2556] hover:brightness-110" />
         </div>
         <button onClick={onClose} aria-label="Close preview" autoFocus className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X size={20} /></button>
@@ -92,7 +92,7 @@ function Viewer({ slug, title, pages, shown, accent, productId, price, onClose }
             <p className="mt-2 text-white/75">You have seen {shown} of {pages} pages. The full book is yours for ₹{price} for 90 days, and the material is fully {UPDATED.replace("Updated", "updated")}.</p>
             <BuyButton productId={productId} label={`Buy full book ₹${price}`} price={price} className="btn-gold btn-shine mt-5 w-full !py-3" />
             <Link href="/study-material#guides" onClick={onClose} className="mt-3 block text-sm font-bold text-white/80 hover:underline">All 3 guides for ₹149</Link>
-            <Link href="/downloads?topic=General" onClick={onClose} className="mt-3 inline-flex items-center justify-center gap-2 text-sm font-bold text-white/80 hover:underline"><Download size={15} /> Or download the free sample</Link>
+            <a href="/study-material?topic=General#free" onClick={onClose} className="mt-3 inline-flex items-center justify-center gap-2 text-sm font-bold text-white/80 hover:underline"><Download size={15} /> Or download the free sample</a>
           </div>
         )}
         <button onClick={() => go(1)} disabled={i === last} aria-label="Next page" className="absolute right-2 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/30 disabled:opacity-25 md:right-5"><ChevronRight size={22} /></button>
