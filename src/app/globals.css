@@ -450,3 +450,12 @@ button, input, textarea, select {
   .receipt-sheet, .receipt-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .receipt-sheet { break-inside: avoid; page-break-inside: avoid; }
 }
+
+/* Page titles on every page. The small printed PIQ title is left alone. */
+h1:not(.text-base) {
+  font-family: var(--font-heading), var(--font-deva), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  line-height: 1.12;
+}

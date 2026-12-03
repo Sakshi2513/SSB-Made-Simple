@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
+import { Plus_Jakarta_Sans, Noto_Sans_Devanagari, Baloo_2 } from "next/font/google";
 import "./globals.css";
 
 const deva = Noto_Sans_Devanagari({ variable: "--font-deva", subsets: ["devanagari"], weight: ["500", "600", "700", "800"] });
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
+const heading = Baloo_2({ variable: "--font-heading", subsets: ["latin"], weight: ["800"] });
 import { siteConfig } from "@/config/site";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${deva.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${deva.variable} ${heading.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col pb-16 md:pb-0">
         <AuthProvider>
