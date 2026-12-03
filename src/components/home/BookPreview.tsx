@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import BuyButton from "@/components/BuyButton";
 import { UPDATED } from "@/content/books";
 import { ChevronLeft, ChevronRight, Download, Lock, X } from "lucide-react";
@@ -30,7 +31,8 @@ export function PreviewButton({ slug, title, pages, shown, accent, productId, pr
   return (
     <>
       <button onClick={() => setOpen(true)} className={className}>{children}</button>
-      {open && <Viewer slug={slug} title={title} pages={pages} shown={shown} accent={accent} productId={productId} price={price} onClose={() => setOpen(false)} />}
+      {/* Rendered on <body>: inside the card, its hover lift would trap the full-screen viewer in the card and make it blink. */}
+      {open && createPortal(<Viewer slug={slug} title={title} pages={pages} shown={shown} accent={accent} productId={productId} price={price} onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }
