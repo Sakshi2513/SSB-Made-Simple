@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Download, History, Loader2 } from "lucide-react";
 import { auth } from "@/lib/firebase";
+import { startDownload } from "@/lib/startDownload";
+import { panel, panelHead, panelTitle } from "@/components/piq/MissionCard";
 
 type Row = { id: string; title: string; topic: string; fileName: string; premium: boolean; at: number };
 const bearer = async () => ({ Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` });
@@ -39,15 +41,8 @@ export default function MyDownloads() {
     setBusy(r.id);
     setError("");
     try {
-      const res = await fetch(`/api/${r.premium ? "premium-files" : "files"}/${r.id}`, { headers: await bearer() });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Could not download this file.");
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = r.fileName || r.title;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      await load();
+      await startDownload(`/api/${r.premium ? "premium-files" : "files"}/${r.id}`);
+      setTimeout(load, 4000); // the history updates once the file starts
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not download this file.");
     } finally {
@@ -56,12 +51,13 @@ export default function MyDownloads() {
   }
 
   return (
-    <section id="downloads" className="scroll-mt-28 rounded-3xl border border-[#dfe6f2] bg-white p-5 shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)] md:p-6">
-      <h2 className="flex items-center gap-2 text-lg font-black text-[#0c2556]"><History size={19} className="text-[#1c4cb0]" /> My Downloads</h2>
+    <section id="downloads" className={`${panel} scroll-mt-28`}>
+      <div className={panelHead}><h2 className={`${panelTitle} flex items-center gap-2`}><History size={18} className="text-[#1c4cb0]" /> My Downloads</h2></div>
+      <div className="px-5 py-2">
       {error && <p role="alert" className="mt-2 text-sm font-bold text-red-600">{error}</p>}
       {rows === null && <p className="mt-3 text-sm text-[#6b7589]">Loading...</p>}
       {rows?.length === 0 && !error && (
-        <p className="mt-3 text-sm text-[#4d5b76]">Files you download appear here. <Link href="/study-material#free" className="font-bold text-[#1c4cb0] hover:underline">Browse free downloads</Link></p>
+        <p className="mt-3 text-sm text-[#4d5b76]">Files you download appear here. <Link href="/study-material#free" className="font-bold text-[#1c4cb0] hover:underline">Browse free material</Link></p>
       )}
       {rows && rows.length > 0 && (
         <ul className="mt-3 max-h-96 divide-y divide-[#eef1f6] overflow-y-auto">
@@ -78,6 +74,7 @@ export default function MyDownloads() {
           ))}
         </ul>
       )}
+      </div>
     </section>
   );
 }

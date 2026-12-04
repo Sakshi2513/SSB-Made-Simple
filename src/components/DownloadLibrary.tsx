@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { Download, FileText, Loader2, Lock, Presentation, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { startDownload } from "@/lib/startDownload";
 import { useAuth } from "@/context/AuthContext";
-import { auth } from "@/lib/firebase";
 import type { DownloadItem } from "@/content/downloads";
 
 const colours: Record<string, string> = { OIR: "#3b9cff", PPDT: "#8a63d2", TAT: "#ff8f1f", WAT: "#2f6b3a", SRT: "#d9534f", SDT: "#0f8f8f", GTO: "#4a7a2e", Interview: "#0c2556", PIQ: "#b8860b", General: "#1c4cb0" };
@@ -31,14 +31,7 @@ export default function DownloadLibrary({ items, limit, compact }: { items: Down
     if (!d.file!.startsWith("/api/")) return void window.open(d.file, "_blank", "noopener");
     setBusy(d.file!);
     try {
-      const res = await fetch(d.file!, { headers: { Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` } });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "Could not download this file.");
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = d.fileName ?? d.title;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      await startDownload(d.file!);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not download this file.");
     } finally {

@@ -4,30 +4,24 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { collection, getDocs, query, where } from "firebase/firestore";
-import { CheckCircle2, Download, FileText, Lock, PlayCircle, Receipt, ShoppingBag } from "lucide-react";
+import { CheckCircle2, Download, FileText, Loader2, Lock, PlayCircle, Receipt, ShoppingBag } from "lucide-react";
 import { auth, db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import Article from "@/components/Article";
 import MyDownloads from "@/components/MyDownloads";
+import { panel, panelHead, panelTitle } from "@/components/piq/MissionCard";
+import { bookByProduct } from "@/content/books";
+import { startDownload } from "@/lib/startDownload";
 import { builtinProducts } from "@/content/products";
 
-type Item = { id: string; kind: string; title: string; description: string; url: string; body: string; order: number };
+const action = "inline-flex items-center justify-center gap-2 rounded-lg bg-[#1c4cb0] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0c2556] disabled:opacity-60";
+type Item = { id: string; kind: string; title: string; description: string; url: string; body: string; order: number; size?: number };
 type Purchase = { id: string; name: string; amount: number; status: string; at: number };
 type Owned = { productId: string; name: string; expires: number | null; items: Item[] };
 
 const ytId = (u: string) => u.match(/(?:youtu\.be\/|v=|embed\/)([\w-]{11})/)?.[1];
 
-// Premium files need the login token, so they are fetched first and then saved.
-async function downloadPremium(id: string, fileName: string) {
-  const res = await fetch(`/api/premium-files/${id}`, { headers: { Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` } });
-  if (!res.ok) return alert("Could not download this file. Please refresh and try again.");
-  const url = URL.createObjectURL(await res.blob());
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
+const mb = (n?: number) => (n ? `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB` : "");
 
 export default function LibraryApp() {
   const { user, loading } = useAuth();
@@ -35,7 +29,22 @@ export default function LibraryApp() {
   const justPaid = useSearchParams().get("paid") === "1";
   const [owned, setOwned] = useState<Owned[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [busy, setBusy] = useState("");
+  const [note, setNote] = useState<{ id: string; text: string; bad?: boolean } | null>(null);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
+
+  async function download(id: string) {
+    setBusy(id);
+    setNote(null);
+    try {
+      await startDownload(`/api/premium-files/${id}`);
+      setNote({ id, text: "Download started. Check your browser's downloads. Large guides can take a few minutes." });
+    } catch (e) {
+      setNote({ id, text: e instanceof Error ? e.message : "Could not download this file.", bad: true });
+    } finally {
+      setBusy("");
+    }
+  }
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -70,7 +79,7 @@ export default function LibraryApp() {
         .filter((e) => e.exp === null || e.exp > now);
       const out: Owned[] = [];
       // PDFs placed in the Drive "Premium" folders; the server only lists packs this user has bought.
-      let driveFiles: Record<string, { id: string; title: string; topic: string; name: string }[]> = {};
+      let driveFiles: Record<string, { id: string; title: string; topic: string; name: string; size?: number }[]> = {};
       try {
         const res = await fetch("/api/premium-files", { headers: { Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` } });
         if (res.ok) driveFiles = (await res.json()).files ?? {};
@@ -91,7 +100,7 @@ export default function LibraryApp() {
             }))
             .sort((a, b) => a.order - b.order);
         } catch {}
-        items = [...items, ...(driveFiles[e.pid] ?? []).map((d) => ({ id: d.id, kind: "drive", title: d.title, description: d.topic, url: d.name, body: "", order: 0 }))];
+        items = [...items, ...(driveFiles[e.pid] ?? []).map((d) => ({ id: d.id, kind: "drive", title: d.title, description: d.topic, url: d.name, body: "", order: 0, size: d.size }))];
         out.push({ productId: e.pid, name: names[e.pid] ?? e.pid, expires: e.exp, items });
       }
       setOwned(out);
@@ -108,73 +117,80 @@ export default function LibraryApp() {
         </div>
       )}
       {owned.length === 0 && (
-        <div className="rounded-3xl border border-[#dfe6f2] bg-white p-8 text-center shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)]">
+        <div className={`${panel} p-8 text-center`}>
           <Lock className="mx-auto text-[#1c4cb0]" size={32} />
           <h2 className="mt-3 text-xl font-black text-[#0c2556]">Nothing unlocked yet</h2>
           <p className="mt-1 text-[#4d5b76]">Buy a pack or the 30-day plan and it appears here instantly.</p>
           <Link href="/subscription" className="btn-gold btn-shine mt-5"><ShoppingBag size={16} /> View plans</Link>
         </div>
       )}
-      {owned.map((o) => (
-        <section key={o.productId} className="rounded-3xl border border-[#dfe6f2] bg-white p-5 shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)] md:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-black text-[#0c2556]">{o.name}</h2>
-            <span className="rounded-full bg-[#eef3fb] px-3 py-1 text-xs font-extrabold text-[#1c4cb0]">
-              {o.expires ? `Access until ${new Date(o.expires).toLocaleDateString("en-IN", { dateStyle: "medium" })}` : "Lifetime access"}
-            </span>
-          </div>
-          {o.items.length === 0 && <p className="mt-3 text-sm text-[#6b7589]">Content for this pack is being added. You will see it here as soon as it is ready.</p>}
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
-            {o.items.map((it) => {
-              const yt = it.kind === "video" ? ytId(it.url) : null;
-              return (
-                <li key={it.id} className={`rounded-2xl border border-[#dfe6f2] bg-[#f6f8fc] p-4 ${yt || it.kind === "article" ? "md:col-span-2" : ""}`}>
-                  <div className="flex items-start gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0c2556] text-gold">
-                      {it.kind === "video" ? <PlayCircle size={19} /> : it.kind === "article" ? <FileText size={19} /> : <Download size={19} />}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-extrabold text-[#0c2556]">{it.title}</p>
-                      {it.description && <p className="text-sm text-[#4d5b76]">{it.description}</p>}
+      {owned.map((o) => {
+        const book = bookByProduct(o.productId);
+        return (
+          <section key={o.productId} className={panel}>
+            <div className={panelHead}>
+              <h2 className={panelTitle}>{o.name}</h2>
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                {o.expires ? `Access until ${new Date(o.expires).toLocaleDateString("en-IN", { dateStyle: "medium" })}` : "Lifetime access"}
+              </span>
+            </div>
+            {o.items.length === 0 && <p className="p-5 text-sm text-slate-500">Content for this pack is being added. You will see it here as soon as it is ready.</p>}
+            <ul className="divide-y divide-slate-100">
+              {o.items.map((it) => {
+                const yt = it.kind === "video" ? ytId(it.url) : null;
+                const file = it.kind === "drive" || it.kind === "pdf";
+                return (
+                  <li key={it.id} className="px-5 py-4">
+                    <div className="flex flex-wrap items-center gap-4">
+                      {book && it.kind === "drive" ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={`/books/${book.slug}/thumb.webp`} alt="" width={54} height={76} className="h-[76px] w-[54px] shrink-0 rounded object-cover shadow-md ring-1 ring-black/10" />
+                      ) : (
+                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-blue-50 text-[#1c4cb0]">
+                          {it.kind === "video" ? <PlayCircle size={22} /> : <FileText size={22} />}
+                        </span>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-sm font-extrabold text-slate-900">{book && it.kind === "drive" && o.items.length === 1 ? book.title : it.title}</p>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                          {it.kind === "drive" ? [/\.pdf$/i.test(it.url) ? "PDF" : "Slides", book ? `${book.pages} pages` : it.description, mb(it.size)].filter(Boolean).join(" · ") : it.description}
+                        </p>
+                      </div>
                       {it.kind === "drive" && (
-                        <button onClick={() => downloadPremium(it.id, it.url)} className="mt-2 text-sm font-bold text-[#1c4cb0] hover:underline">Download</button>
-                      )}
-                      {it.kind === "pdf" && it.url && (
-                        <a href={it.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex text-sm font-bold text-[#1c4cb0] hover:underline">Download PDF</a>
-                      )}
-                      {it.kind === "video" && !yt && it.url && (
-                        <a href={it.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex text-sm font-bold text-[#1c4cb0] hover:underline">Watch video</a>
-                      )}
-                      {it.kind === "article" && (
-                        <button onClick={() => setOpen(open === it.id ? null : it.id)} className="mt-2 text-sm font-bold text-[#1c4cb0] hover:underline">
-                          {open === it.id ? "Hide" : "Read"}
+                        <button onClick={() => download(it.id)} disabled={busy === it.id} className={`${action} w-full sm:w-auto`}>
+                          {busy === it.id ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} {busy === it.id ? "Starting..." : "Download"}
                         </button>
                       )}
+                      {file && it.kind === "pdf" && it.url && <a href={it.url} target="_blank" rel="noopener noreferrer" className={action}><Download size={16} /> Download</a>}
+                      {it.kind === "video" && !yt && it.url && <a href={it.url} target="_blank" rel="noopener noreferrer" className={action}><PlayCircle size={16} /> Watch</a>}
+                      {it.kind === "article" && <button onClick={() => setOpen(open === it.id ? null : it.id)} className={action}>{open === it.id ? "Hide" : "Read"}</button>}
                     </div>
-                  </div>
-                  {yt && (
-                    <div className="mt-3 aspect-video overflow-hidden rounded-xl">
-                      <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${yt}`} title={it.title} allowFullScreen />
-                    </div>
-                  )}
-                  {it.kind === "article" && open === it.id && (
-                    <div className="mt-4 border-t border-[#dfe6f2] pt-4 text-[#33415c]">
-                      <Article body={it.body.split("\n").map((l) => l.trim()).filter(Boolean)} />
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
+                    {note?.id === it.id && <p role="status" className={`mt-3 rounded-lg px-3 py-2 text-xs font-semibold ${note.bad ? "bg-red-50 text-red-700" : "bg-blue-50 text-[#1c4cb0]"}`}>{note.text}</p>}
+                    {yt && (
+                      <div className="mt-3 aspect-video max-w-2xl overflow-hidden rounded-lg">
+                        <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${yt}`} title={it.title} allowFullScreen />
+                      </div>
+                    )}
+                    {it.kind === "article" && open === it.id && (
+                      <div className="mt-4 border-t border-slate-100 pt-4 text-[#33415c]">
+                        <Article body={it.body.split("\n").map((l) => l.trim()).filter(Boolean)} />
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
 
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
       <MyDownloads />
 
       {purchases.length > 0 && (
-        <section className="rounded-3xl border border-[#dfe6f2] bg-white p-5 shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)] md:p-6">
-          <h2 className="flex items-center gap-2 text-lg font-black text-[#0c2556]"><Receipt size={19} className="text-[#1c4cb0]" /> My purchases</h2>
-          <ul className="mt-3 divide-y divide-[#eef1f6]">
+        <section className={panel}>
+          <div className={panelHead}><h2 className={`${panelTitle} flex items-center gap-2`}><Receipt size={18} className="text-[#1c4cb0]" /> My purchases</h2></div>
+          <ul className="divide-y divide-slate-100 px-5 py-2">
             {purchases.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
@@ -192,6 +208,7 @@ export default function LibraryApp() {
           </ul>
         </section>
       )}
+      </div>
     </div>
   );
 }
