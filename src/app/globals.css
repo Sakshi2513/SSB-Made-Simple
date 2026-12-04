@@ -448,7 +448,8 @@ button, input, textarea, select {
 @media print {
   body { background: #fff !important; }
   .receipt-sheet, .receipt-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .receipt-sheet { break-inside: avoid; page-break-inside: avoid; }
+  .receipt-sheet { break-inside: avoid; page-break-inside: avoid; zoom: 1 !important; width: 100% !important; min-height: 270mm !important; }
+  @page { size: A4; margin: 8mm; }
 }
 
 /* Page titles on every page. The small printed PIQ title is left alone. */

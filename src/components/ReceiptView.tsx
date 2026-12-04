@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
-import { BadgeCheck, Printer, RotateCcw } from "lucide-react";
+import { BadgeCheck, Download, ExternalLink, Printer, RotateCcw } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import { siteConfig } from "@/config/site";
@@ -38,15 +38,32 @@ function rupeesInWords(n: number): string {
   return `${parts.join(" ")} Rupees Only`;
 }
 
+const A4 = { w: 794, h: 1123 }; // A4 at 96 dpi
+
 const DEMO: Pay = { orderId: "order_Nxxxxxxxxxxxx1", productId: "plan-30day", productName: "30-Day SSB Action Plan", amount: 999, status: "paid", paymentId: "pay_Nxxxxxxxxxxxx2", email: "student@example.com", name: "Sample Student", at: Date.now(), paidAt: Date.now() };
 
-// Single-page A4 payment receipt. Prints cleanly (browser Print, then Save as PDF). This is a receipt, not a GST tax invoice.
+// Single-page A4 payment receipt that opens or downloads as a PDF. This is a receipt, not a GST tax invoice.
 export default function ReceiptView() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const order = useSearchParams().get("order") ?? "";
   const demo = order.startsWith("demo") && process.env.NODE_ENV !== "production"; // sample receipt for design preview, development only
   const [pay, setPay] = useState<Pay | null | undefined>(demo ? { ...DEMO, status: order === "demo-refunded" ? "refunded" : "paid" } : undefined);
+
+  const sheet = useRef<HTMLElement>(null);
+  const box = useRef<HTMLDivElement | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [busy, setBusy] = useState(false);
+  const [pdfError, setPdfError] = useState("");
+
+  // The sheet is always laid out at A4 width and only scaled down to fit narrow screens.
+  const fit = (el: HTMLDivElement | null) => {
+    box.current = el;
+    if (!el) return;
+    const watch = new ResizeObserver(() => setZoom(Math.min(1, el.clientWidth / A4.w)));
+    watch.observe(el);
+    return () => watch.disconnect();
+  };
 
   useEffect(() => {
     if (!demo && !loading && !user) router.replace("/login");
@@ -81,12 +98,36 @@ export default function ReceiptView() {
     ? { solid: "#1c4cb0", soft: "#eaf0fb", border: "#bcd0f3", text: "#1c4cb0", word: "REFUNDED", line: "Payment refunded" }
     : { solid: "#2f8f3a", soft: "#e8f6e6", border: "#b7e0b2", text: "#1f6e2a", word: "PAID", line: "Payment received" };
 
+  // Draws the sheet into a one-page A4 PDF, then opens it in a new tab or saves it.
+  async function pdf(open: boolean) {
+    if (!sheet.current) return;
+    const tab = open ? window.open("", "_blank") : null; // opened during the click so it is not blocked
+    setBusy(true);
+    setPdfError("");
+    try {
+      const [{ toPng }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+      const height = sheet.current.offsetHeight;
+      const image = await toPng(sheet.current, { width: A4.w, height, pixelRatio: 2, backgroundColor: "#ffffff", style: { boxShadow: "none", borderRadius: "0", border: "0", margin: "0" } });
+      const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
+      const scale = Math.min(210 / A4.w, 297 / height);
+      doc.addImage(image, "PNG", (210 - A4.w * scale) / 2, 0, A4.w * scale, height * scale, undefined, "FAST");
+      doc.setProperties({ title: `Receipt ${receiptNo}` });
+      if (tab) tab.location.href = URL.createObjectURL(doc.output("blob"));
+      else doc.save(`SSBMadeSimple-receipt-${receiptNo}.pdf`);
+    } catch {
+      tab?.close();
+      setPdfError("Could not create the PDF. Please use Print instead.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="mx-auto max-w-[820px]">
+    <div ref={fit} className="mx-auto max-w-[794px]">
       {demo && <p className="mb-3 rounded-lg bg-[#fff3d6] px-3 py-2 text-center text-xs font-bold text-[#8a5a00] print:hidden">Sample receipt (development preview)</p>}
 
       {/* A4 sheet */}
-      <article className="receipt-sheet relative overflow-hidden rounded-2xl border border-[#dfe6f2] bg-white shadow-[0_24px_60px_-34px_rgba(12,37,86,0.6)] print:rounded-none print:border-0 print:shadow-none">
+      <article ref={sheet} style={{ width: A4.w, minHeight: A4.h, zoom }} className="receipt-sheet relative flex flex-col overflow-hidden rounded-2xl border border-[#dfe6f2] bg-white shadow-[0_24px_60px_-34px_rgba(12,37,86,0.6)] print:rounded-none print:border-0 print:shadow-none">
         <div className="h-2" style={{ background: tone.solid }} />
 
         {/* white header */}
@@ -105,7 +146,7 @@ export default function ReceiptView() {
         </header>
         <div className="mx-8 h-px bg-[#e3e8f1]" />
 
-        <div className="px-8 pb-6 pt-5">
+        <div className="flex flex-1 flex-col px-8 pb-6 pt-5">
           {/* status banner */}
           <div className="flex items-center justify-between gap-4 rounded-2xl border px-5 py-4" style={{ background: tone.soft, borderColor: tone.border }}>
             <div className="flex items-center gap-3">
@@ -124,13 +165,13 @@ export default function ReceiptView() {
           </div>
 
           {/* parties */}
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <div className="mt-5 grid gap-5 grid-cols-2">
             <section>
               <h2 className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#6b7589]">Billed to</h2>
               <p className="mt-1 text-base font-black text-[#0c2556]">{pay.name || "Student"}</p>
               <p className="text-sm text-[#4d5b76]">{pay.email || user?.email}</p>
             </section>
-            <section className="sm:text-right">
+            <section className="text-right">
               <h2 className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#6b7589]">Issued by</h2>
               <p className="mt-1 text-base font-black text-[#0c2556]">{siteConfig.name}</p>
               <p className="text-sm text-[#4d5b76]">{siteConfig.contact.email}</p>
@@ -163,7 +204,7 @@ export default function ReceiptView() {
 
           {/* totals */}
           <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-            <p className="max-w-[16rem] pt-2 text-xs italic text-[#6b7589]">{rupeesInWords(Math.round(pay.amount))}</p>
+            <p className="max-w-[16rem] pt-2 text-xs text-[#6b7589]">{rupeesInWords(Math.round(pay.amount))}</p>
             <div className="w-full max-w-xs">
               <div className="flex justify-between px-1 py-1.5 text-sm text-[#4d5b76]"><span>Subtotal</span><span>{money}</span></div>
               <div className="flex items-center justify-between rounded-xl px-4 py-3 text-white" style={{ background: tone.solid }}>
@@ -176,16 +217,16 @@ export default function ReceiptView() {
           {/* payment reference */}
           <section className="mt-5 rounded-xl border border-[#e3e8f1] bg-[#f8fafc] p-4">
             <h2 className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-[#6b7589]">Payment details</h2>
-            <dl className="mt-2 grid gap-x-6 gap-y-1.5 text-xs sm:grid-cols-2">
+            <dl className="mt-2 grid gap-x-6 gap-y-1.5 text-xs grid-cols-2">
               <div><dt className="inline font-bold text-[#4d5b76]">Paid through: </dt><dd className="inline text-[#0c2556]">Razorpay (UPI / card / netbanking)</dd></div>
               <div><dt className="inline font-bold text-[#4d5b76]">Currency: </dt><dd className="inline text-[#0c2556]">INR (₹)</dd></div>
-              <div className="sm:col-span-2"><dt className="inline font-bold text-[#4d5b76]">Order ID: </dt><dd className="inline break-all font-mono text-[#0c2556]">{pay.orderId}</dd></div>
-              <div className="sm:col-span-2"><dt className="inline font-bold text-[#4d5b76]">Payment ID: </dt><dd className="inline break-all font-mono text-[#0c2556]">{pay.paymentId || "-"}</dd></div>
+              <div className="col-span-2"><dt className="inline font-bold text-[#4d5b76]">Order ID: </dt><dd className="inline break-all font-mono text-[#0c2556]">{pay.orderId}</dd></div>
+              <div className="col-span-2"><dt className="inline font-bold text-[#4d5b76]">Payment ID: </dt><dd className="inline break-all font-mono text-[#0c2556]">{pay.paymentId || "-"}</dd></div>
             </dl>
           </section>
 
           {/* footer */}
-          <footer className="mt-6 border-t border-[#eef1f6] pt-4 text-center">
+          <footer className="mt-auto border-t border-[#eef1f6] pt-4 text-center">
             <p className="text-sm font-extrabold text-[#0c2556]">Thank you for choosing {siteConfig.name}. Best wishes for your SSB.</p>
             <p className="mt-2 text-[0.7rem] leading-relaxed text-[#6b7589]">
               This is a computer-generated payment receipt and needs no signature. It is not a GST tax invoice. For help with this payment, write to {siteConfig.contact.email} or message us on WhatsApp at {siteConfig.contact.phone}, quoting receipt {receiptNo}.
@@ -197,9 +238,11 @@ export default function ReceiptView() {
       </article>
 
       <div className="mt-5 flex flex-wrap gap-3 print:hidden">
-        <button onClick={() => window.print()} className="btn-gold btn-shine"><Printer size={16} /> Download PDF / Print</button>
+        <button onClick={() => pdf(true)} disabled={busy} className="btn-gold btn-shine"><ExternalLink size={16} /> {busy ? "Preparing..." : "Open PDF"}</button>
+        <button onClick={() => pdf(false)} disabled={busy} className="btn-outline"><Download size={16} /> Download PDF</button>
+        <button onClick={() => window.print()} className="btn-outline"><Printer size={16} /> Print</button>
         <Link href="/profile/library" className="btn-outline">Back to My Library</Link>
-        <p className="w-full text-xs text-[#6b7589]">In the print window, choose <b>Save as PDF</b> as the destination. Turn off &quot;Headers and footers&quot; for the cleanest page.</p>
+        {pdfError && <p role="alert" className="w-full text-sm font-semibold text-red-600">{pdfError}</p>}
       </div>
     </div>
   );
