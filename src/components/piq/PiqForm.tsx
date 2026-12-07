@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Circle, Lightbulb, Printer, Save } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { cellKey, piqProgress, piqSections, results } from "@/content/piq";
+import { autoDash, blankFields, cellKey, piqProgress, piqSections, results } from "@/content/piq";
 import { loadAttempt, loadMaster, saveMaster, updateAttempt, type Attempt, type PiqData } from "@/lib/piqStore";
 import { panel, started } from "@/components/piq/MissionCard";
 import { ghostBtn, goldBtn, inputCls, labelCls } from "@/components/admin/ui";
@@ -22,6 +22,7 @@ export default function PiqForm() {
   const [consent, setConsent] = useState(false);
   const [msg, setMsg] = useState("");
   const [dirty, setDirty] = useState(false);
+  const [ask, setAsk] = useState(0);
   const [done, setDone] = useState<{ pct: number; to: string } | null>(null);
 
   useEffect(() => {
@@ -61,16 +62,21 @@ export default function PiqForm() {
     setMsg("");
   };
 
-  async function save() {
+  async function save(fillDash?: boolean) {
     if (!consent) return setMsg("Please tick the consent box at the bottom before saving.");
+    let d = autoDash(data!);
+    if (fillDash === undefined && blankFields(d).length) { setData(d); return setAsk(blankFields(d).length); }
+    if (fillDash) d = { ...d, ...Object.fromEntries(blankFields(d).map((k) => [k, "-"])) };
+    setAsk(0);
+    setData(d);
     setMsg("Saving...");
     try {
-      if (attempt) await updateAttempt(user!.uid, { ...attempt, data: data! });
-      const master = attempt ? (await loadMaster(user!.uid)).data : data!;
+      if (attempt) await updateAttempt(user!.uid, { ...attempt, data: d });
+      const master = attempt ? (await loadMaster(user!.uid)).data : d;
       await saveMaster(user!.uid, { data: master, consent: true }, { name: user!.displayName ?? "", email: user!.email ?? "" });
       setDirty(false);
       setMsg("Saved.");
-      const pct = piqProgress(data!);
+      const pct = piqProgress(d);
       const to = pct === 100 ? `/profile/questions${attempt ? `?attempt=${attempt.id}` : ""}` : "/profile";
       setDone({ pct, to });
       setTimeout(() => router.push(to), 2500);
@@ -191,6 +197,19 @@ export default function PiqForm() {
         <span>I agree that SSB Made Simple may store these details, and that the SSB Made Simple mentor (admin) may view my PIQ, SSB entries and notes to guide me. See the <Link href="/privacy-policy" className="font-bold text-[#1c4cb0] underline">privacy policy</Link>.</span>
       </label>
 
+      {ask > 0 && (
+        <div role="dialog" className="fixed inset-0 z-50 grid place-items-center bg-[#0c2556]/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
+            <Lightbulb size={40} className="mx-auto text-amber-500" />
+            <p className="mt-3 text-lg font-black text-[#0c2556]">{ask} field{ask > 1 ? "s are" : " is"} still empty</p>
+            <p className="mt-1 text-sm text-slate-600">In the real PIQ you write a dash ( - ) where something does not apply. Fill the empty fields, or let us put a dash in them so your PIQ is 100% complete.</p>
+            <button onClick={() => save(true)} className={`${goldBtn} mt-4 w-full justify-center`}>Put a dash and save</button>
+            <button onClick={() => save(false)} className={`${ghostBtn} mt-2 w-full justify-center`}>Save without dashes</button>
+            <button onClick={() => setAsk(0)} className="mt-2 text-sm font-bold text-[#1c4cb0] underline">I will fill them</button>
+          </div>
+        </div>
+      )}
+
       {done && (
         <div role="status" className="fixed inset-0 z-50 grid place-items-center bg-[#0c2556]/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
@@ -208,7 +227,7 @@ export default function PiqForm() {
 
       <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe6f2] bg-white/95 p-3 shadow-lg md:bottom-4 md:pr-20">
         <p role="status" className="text-sm font-bold text-[#0c2556]">{msg || (dirty ? "You have unsaved changes." : "")}</p>
-        <button onClick={save} className={goldBtn}><Save size={16} /> Save PIQ</button>
+        <button onClick={() => save()} className={goldBtn}><Save size={16} /> Save PIQ</button>
       </div>
       </div>
     </div>

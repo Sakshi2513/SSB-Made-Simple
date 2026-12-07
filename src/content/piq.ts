@@ -112,11 +112,29 @@ export const cellKey = (table: string, row: number, col: string) => `${table}_${
 // Fields that most candidates legitimately leave blank do not count against progress.
 const optional = new Set(["ageAtDeath", "nccTotal", "nccWing", "nccDivision", "nccCert"]);
 
-export function piqProgress(data: Record<string, string>): number {
+function needed(): string[] {
   const need: string[] = [];
   for (const s of piqSections) for (const f of s.fields ?? []) if (!optional.has(f.k)) need.push(f.k);
   need.push(cellKey("family", 0, "job"), cellKey("family", 1, "job"), cellKey("edu", 0, "school"), cellKey("edu", 0, "marks"), cellKey("edu", 1, "school"), cellKey("edu", 1, "marks"), cellKey("sport", 0, "name"));
+  return need;
+}
+
+export function piqProgress(data: Record<string, string>): number {
+  const need = needed();
   return Math.round((need.filter((k) => data[k]?.trim()).length / need.length) * 100);
+}
+
+// Text fields still blank (selects are left for the student to choose).
+const selects = new Set(piqSections.flatMap((s) => (s.fields ?? []).filter((f) => f.type === "select" || f.type === "date").map((f) => f.k)));
+export const blankFields = (data: Record<string, string>) => needed().filter((k) => !data[k]?.trim() && !selects.has(k));
+
+// Fields that do not apply get a dash automatically.
+export function autoDash(data: Record<string, string>): Record<string, string> {
+  const d = { ...data };
+  const dash = (k: string) => { if (!d[k]?.trim()) d[k] = "-"; };
+  if (d.parentsAlive === "Yes") dash("ageAtDeath");
+  if (d.ncc === "No") ["nccTotal", "nccWing", "nccDivision", "nccCert"].forEach(dash);
+  return d;
 }
 
 // One task a day for the 30 days before the SSB date.
