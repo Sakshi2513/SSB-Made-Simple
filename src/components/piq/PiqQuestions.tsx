@@ -3,15 +3,18 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertTriangle, Compass, Download, Lightbulb, Loader2, Lock, RefreshCw, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, Compass, Download, Lightbulb, Loader2, Lock, RefreshCw, Sparkles } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import BuyButton from "@/components/BuyButton";
-import { loadAttempts, type Attempt } from "@/lib/piqStore";
+import { loadAttempts, loadMaster, type Attempt } from "@/lib/piqStore";
+import { ipComplete, ipVisible } from "@/content/interviewProfile";
+import IpWizard from "./IpWizard";
 import { panel, panelHead, panelTitle, services } from "./MissionCard";
 
-type Q = { section: string; q: string; why: string; tip: string };
-type Guide = { summary: string; weakSpots: string[]; questions: Q[]; direction: string[] };
+type Q = { section: string; q: string; why: string; tip: string; olq?: string; followUps?: string[] };
+type Swot = { strengths: string[]; weaknesses: string[]; opportunities: string[]; threats: string[] };
+type Guide = { summary: string; weakSpots: string[]; questions: Q[]; direction: string[]; swot?: Swot };
 type State = { guide: Guide | null; total: number; full: boolean; remaining: number; at: number; ai: boolean };
 
 const solid = "inline-flex items-center justify-center gap-2 rounded-lg bg-[#1c4cb0] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0c2556] disabled:cursor-not-allowed disabled:bg-slate-300";
@@ -36,12 +39,14 @@ async function savePdf(g: Guide, title: string) {
   line("SSBMadeSimple - Personal Interview Questions", 15, true, 1);
   line(title, 10, false, 4);
   if (g.summary) line(g.summary, 10, false, 4);
+  if (g.swot) for (const [k, v] of Object.entries(g.swot)) if (v.length) { line(`Your ${k}`, 11, true); v.forEach((w: string) => line(`- ${w}`, 10, false, 1, 3)); y += 2; }
   if (g.weakSpots.length) { line("Fix or prepare these PIQ points", 12, true); g.weakSpots.forEach((w) => line(`- ${w}`, 10, false, 1, 3)); y += 3; }
   let section = "";
   g.questions.forEach((q, i) => {
     if (q.section !== section) { section = q.section; y += 2; line(section, 12, true); }
     line(`${i + 1}. ${q.q}`, 10, true, 0.5, 3);
-    if (q.why) line(`Why: ${q.why}`, 9, false, 0.5, 8);
+    if (q.why) line(`Why: ${q.why}${q.olq ? ` (OLQ: ${q.olq})` : ""}`, 9, false, 0.5, 8);
+    q.followUps?.forEach((f) => line(`Then: ${f}`, 9, false, 0.5, 8));
     if (q.tip) line(`Prepare: ${q.tip}`, 9, false, 2, 8);
   });
   if (g.direction.length) { y += 2; line("Your direction for the next 30 days", 12, true); g.direction.forEach((d) => line(`- ${d}`, 10, false, 1, 3)); }
@@ -61,6 +66,12 @@ export default function PiqQuestions() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [consent, setConsent] = useState(false);
+  const [ip, setIp] = useState<{ done: boolean; n: number } | null>(null);
+  const [editIp, setEditIp] = useState(false);
+  const checkIp = useCallback(() => {
+    if (user && !otherUid) loadMaster(user.uid).then((m) => setIp({ done: ipComplete(m.data), n: ipVisible(m.data).length })).catch(() => setIp({ done: false, n: 0 }));
+  }, [user, otherUid]);
+  useEffect(() => { queueMicrotask(checkIp); }, [checkIp]);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -142,7 +153,14 @@ export default function PiqQuestions() {
             {state && !otherUid && (
               <>
                 {!state.ai && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">The question generator is being set up. Please check back soon.</p>}
-                {state.ai && state.remaining > 0 && (
+                {ip && (!ip.done || editIp) && <IpWizard onDone={() => { setEditIp(false); checkIp(); }} />}
+                {ip?.done && !editIp && (
+                  <p className="flex flex-wrap items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">
+                    <Check size={15} /> Interview profile done ({ip.n} answers).
+                    <button onClick={() => setEditIp(true)} className="font-bold text-[#1c4cb0] underline">Edit answers</button>
+                  </p>
+                )}
+                {state.ai && state.remaining > 0 && ip?.done && !editIp && (
                   <>
                     <label className="flex items-start gap-2.5 text-sm text-slate-600">
                       <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />
@@ -179,7 +197,14 @@ export default function PiqQuestions() {
                   <li key={i} className="px-5 py-4">
                     {(i === 0 || g.questions[i - 1].section !== q.section) && <p className="mb-2 text-xs font-black uppercase tracking-widest text-[#1c4cb0]">{q.section}</p>}
                     <p className="text-sm font-extrabold text-slate-900">{i + 1}. {q.q}</p>
+                    {q.olq && <span className="mt-1.5 inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-[0.68rem] font-bold text-indigo-700">OLQ: {q.olq}</span>}
                     {q.why && <p className="mt-1 text-xs text-slate-500"><b className="text-slate-600">Why:</b> {q.why}</p>}
+                    {q.followUps && q.followUps.length > 0 && (
+                      <div className="mt-2 rounded-lg border-l-2 border-[#1c4cb0] bg-slate-50 px-3 py-1.5">
+                        <p className="text-[0.68rem] font-bold uppercase tracking-wider text-slate-400">The IO may then ask</p>
+                        {q.followUps.map((f) => <p key={f} className="text-xs text-slate-700">→ {f}</p>)}
+                      </div>
+                    )}
                     {q.tip && <p className="mt-1 flex gap-1.5 text-xs text-emerald-800"><Lightbulb size={13} className="mt-0.5 shrink-0" /> {q.tip}</p>}
                   </li>
                 ))}
@@ -193,8 +218,8 @@ export default function PiqQuestions() {
                     <div className="max-w-md rounded-xl border border-slate-200 bg-white p-5 text-center shadow-lg">
                       <Lock className="mx-auto text-[#1c4cb0]" size={24} />
                       <p className="mt-2 font-black text-slate-900">Unlock all {state!.total} questions</p>
-                      <p className="mt-1 text-sm text-slate-500">Every question with how to prepare, all your weak spots, your 30-day direction and a PDF. For all your SSB entries, 90 days.</p>
-                      <BuyButton productId="piq-guide" label="Unlock for ₹149" price={149} className={`${solid} mt-4 w-full`} />
+                      <p className="mt-1 text-sm text-slate-500">Every question with the IO's follow-ups and how to prepare, rapid-fire CIQs, your SWOT, weak spots, direction and a PDF. For all your SSB entries, 90 days.</p>
+                      <BuyButton productId="piq-guide" label="Unlock for ₹99" price={99} className={`${solid} mt-4 w-full`} />
                       <p className="mt-2 text-xs text-slate-400">Included free in the 30-Day SSB Action Plan.</p>
                     </div>
                   </div>
@@ -211,6 +236,19 @@ export default function PiqQuestions() {
             <div className={`${panel} p-4`}>
               <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Sections</p>
               <ul className="mt-2 flex flex-wrap gap-1.5">{sections.map((s) => <li key={s} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{s} · {g.questions.filter((q) => q.section === s).length}</li>)}</ul>
+            </div>
+          )}
+          {g.swot && Object.values(g.swot).some((v) => v.length) && (
+            <div className={panel}>
+              <div className={panelHead}><h3 className={panelTitle}>Your SWOT from the PIQ</h3></div>
+              <div className="grid grid-cols-2 gap-2 p-3">
+                {([["strengths", "Strengths", "bg-emerald-50 text-emerald-800"], ["weaknesses", "Weaknesses", "bg-red-50 text-red-800"], ["opportunities", "Opportunities", "bg-sky-50 text-sky-800"], ["threats", "Threats", "bg-amber-50 text-amber-800"]] as const).map(([k, label, c]) => (
+                  <div key={k} className={`rounded-lg p-2.5 ${c}`}>
+                    <p className="text-[0.68rem] font-black uppercase tracking-wider">{label}</p>
+                    {g.swot![k].length ? <ul className="mt-1 space-y-1 text-xs">{g.swot![k].map((x) => <li key={x}>{x}</li>)}</ul> : <p className="mt-1 flex items-center gap-1 text-xs opacity-70"><Lock size={11} /> In full guide</p>}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
           {g.weakSpots.length > 0 && (

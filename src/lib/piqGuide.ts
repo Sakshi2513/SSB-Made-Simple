@@ -7,8 +7,9 @@ export const GUIDE_PRODUCT = "piq-guide";
 export const GUIDE_LIMIT = 3; // generations per SSB entry
 export const FREE_QUESTIONS = 5;
 
-export type GuideQuestion = { section: string; q: string; why: string; tip: string };
-export type Guide = { summary: string; weakSpots: string[]; questions: GuideQuestion[]; direction: string[] };
+export type GuideQuestion = { section: string; q: string; why: string; tip: string; olq: string; followUps: string[] };
+export type Swot = { strengths: string[]; weaknesses: string[]; opportunities: string[]; threats: string[] };
+export type Guide = { summary: string; weakSpots: string[]; questions: GuideQuestion[]; direction: string[]; swot: Swot };
 
 const services: Record<string, string> = { army: "Indian Army", navy: "Indian Navy", iaf: "Indian Air Force" };
 
@@ -35,20 +36,33 @@ export function piqText(data: Record<string, string>, entry: { service?: string;
   return lines.join("\n").slice(0, 12000);
 }
 
-const SYSTEM = `You are an experienced Interviewing Officer (IO) at an Indian Services Selection Board (SSB) and a mentor to defence aspirants.
-You receive a candidate's Personal Information Questionnaire (PIQ). Prepare them for the personal interview.
+export const SECTIONS = ["Opening", "Rapid fire (CIQ)", "Family", "Education", "Friends and social life", "Hometown and state", "Hobbies and sports", "NCC and responsibility", "Self and SWOT", "Service and entry", "Previous attempts", "General awareness", "Academics", "Situations and values", "Pressure questions", "Consistency checks"];
 
-Rules:
-- Ask the questions a real IO would ask THIS candidate. Every question must come from a specific PIQ detail (name the place, subject, game, family member, year or gap it comes from). Avoid generic questions unless they are standard openers.
-- Cover, where the PIQ allows: opening and rapid-fire, family, education (marks, subjects, gaps, drops), hometown and district facts, hobbies and sports (rules, positions, achievements), NCC and responsibilities, service and entry choice (why this service, why this entry, other options), previous SSB attempts and what changed, and self-awareness (strengths, weaknesses, friends, teachers).
-- "why" explains in one sentence what the IO is checking (an Officer Like Quality or a PIQ detail).
-- "tip" gives a short pointer on how to prepare or answer honestly. Never write a full model answer.
+const SYSTEM = `You are a senior Interviewing Officer (IO) at an Indian Services Selection Board (SSB) with 20 years of boards behind you, and a mentor to defence aspirants.
+You receive a candidate's Personal Information Questionnaire (PIQ). Prepare them for the personal interview the way a real IO would run it, not like a generic chatbot.
+
+How a real IO interviews:
+- Questions are personal. Each one must be tied to a specific PIQ detail: name the place, school, subject, game, family member, year, post or gap it comes from.
+- The IO opens with long Comprehensive Information Questions (CIQ): one breath, 6 to 10 parts. Example: "Tell me about your schooling from Class 1 to 12: schools, why you changed, marks each year, best and worst subject, favourite teacher and why, best friends, games, any punishment, and what you did in the holidays."
+- The IO keeps probing. Every answer leads to a deeper question, a "why", or a check against something else in the PIQ.
+- After the PIQ you also get the candidate's "Interview profile": their own short answers on gaps, backlogs, failures, other exams, backup plan, family support, relationship, habits, fitness, favourite subjects and teachers. Use them hard: these are exactly the places a real IO grills. Probe every gap, backlog, "No", "Partly", "Depends", other exam and backup plan, and any answer that conflicts with the PIQ. Handle personal topics (relationship, habits) the way a real IO does: direct, respectful, never mocking.
+- The IO tests self-awareness (SWOT), relationships (friends, family, teachers), awareness (current affairs linked to the candidate's state, district, stream and chosen service), values (situations, honesty) and consistency (marks vs effort, hobbies vs time, claims vs evidence).
+
+What to write:
+- 65 to 80 questions across ALL of these sections, in this order and with these exact names:
+  Opening (2-3), Rapid fire (CIQ) (4-5 long CIQs covering childhood and schooling, college, family, a typical day, and the previous SSB attempt; if none, the run-up to this SSB), Family (4-6), Education (6-8), Friends and social life (4-5: best friends, what they say about you, fights, influence, social media), Hometown and state (4-6: real district facts, problems, development, famous people, military history), Hobbies and sports (6-8: rules, positions, dimensions, famous players, depth checks), NCC and responsibility (3-5), Self and SWOT (6-8: strengths with proof, weaknesses and what you are doing about them, how friends and parents describe you), Service and entry (4-6: why this service, entry, branch; role of a young officer; alternatives if not selected), Previous attempts (3-6: what happened each day, conference feedback, what changed since; if no attempt, ask why now and how they prepared), General awareness (6-8: current defence and national affairs linked to their service, state and subjects, chosen from well-known topics; never invent dates or numbers), Academics (5-7: basic concept questions from their stream and favourite or least favourite subject, plus school-level science, geography and history an officer should know, such as why the sky is blue, monsoon, a battle from their state), Situations and values (3-4), Pressure questions (4-6: "Why should I recommend you?", "What if I do not?", "Why not the other two services?", "Your backup is safer, why risk this?", "Your friends got jobs, what about you?", built from their own answers), Consistency checks (3-5: questions that test if two PIQ or profile entries fit together).
+- For each question:
+  q: the question as the IO would say it.
+  why: one sentence on what the IO is checking.
+  olq: the main Officer Like Quality tested (for example Reasoning ability, Social adaptability, Sense of responsibility, Self-confidence, Determination, Effective intelligence, Cooperation, Courage, Initiative, Liveliness, Power of expression, Organising ability, Speed of decision, Stamina, Ability to influence the group).
+  tip: one or two short lines on how to prepare or what to avoid. Never a full model answer.
+  followUps: 2 short probing questions the IO will ask next.
+- swot: 3-4 points each for strengths, weaknesses, opportunities, threats, drawn only from the PIQ.
 - weakSpots: missing, vague or inconsistent PIQ entries the candidate must fix or be ready to explain.
-- direction: 6-8 concrete actions for the next 30 days, specific to this PIQ.
-- Plain English, short sentences, Indian context. Do not invent facts about the candidate.
+- direction: 6-8 concrete actions for the days before the SSB, specific to this PIQ.
+- Plain English, short sentences, Indian context. Do not invent facts about the candidate. A dash (-) in the PIQ means not applicable.
 Reply with JSON only, in this shape:
-{"summary": "2-3 sentences", "weakSpots": ["..."], "questions": [{"section": "...", "q": "...", "why": "...", "tip": "..."}], "direction": ["..."]}
-Give 45 to 60 questions. Use these section names only: Opening, Family, Education, Hometown, Hobbies and sports, NCC and responsibility, Service and entry, Previous attempts, Self-awareness.`;
+{"summary": "2-3 sentences", "swot": {"strengths": [], "weaknesses": [], "opportunities": [], "threats": []}, "weakSpots": [], "questions": [{"section": "", "q": "", "why": "", "olq": "", "tip": "", "followUps": ["", ""]}], "direction": []}`;
 
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
@@ -58,15 +72,22 @@ function parse(raw: string): Guide | null {
     const list = (v: unknown) => (Array.isArray(v) ? v : []);
     const questions = list(j.questions)
       .map((x) => x as Record<string, unknown>)
-      .map((x) => ({ section: clean(x.section, 40) || "General", q: clean(x.q, 300), why: clean(x.why, 300), tip: clean(x.tip, 300) }))
+      .map((x) => ({ section: clean(x.section, 40) || "General", q: clean(x.q, 700), why: clean(x.why, 300), tip: clean(x.tip, 300), olq: clean(x.olq, 50), followUps: list(x.followUps).map((f) => clean(f, 250)).filter(Boolean).slice(0, 3) }))
       .filter((x) => x.q.length > 8)
-      .slice(0, 80);
+      .slice(0, 90);
     if (questions.length < 10) return null;
+    const sw = (j.swot ?? {}) as Record<string, unknown>;
+    const pts = (k: string) => list(sw[k]).map((x) => clean(x, 200)).filter(Boolean).slice(0, 5);
+    // Fold variants such as "Rapid fire (CIQ) - College" into the fixed section names.
+    for (const q of questions) { const m = SECTIONS.find((n) => q.section.toLowerCase().startsWith(n.toLowerCase().split(" (")[0])); if (m) q.section = m; }
+    const order = (q: GuideQuestion) => { const i = SECTIONS.indexOf(q.section); return i < 0 ? 99 : i; };
+    questions.sort((a, b) => order(a) - order(b));
     return {
       summary: clean(j.summary, 600),
       weakSpots: list(j.weakSpots).map((x) => clean(x, 300)).filter(Boolean).slice(0, 12),
       questions,
       direction: list(j.direction).map((x) => clean(x, 300)).filter(Boolean).slice(0, 10),
+      swot: { strengths: pts("strengths"), weaknesses: pts("weaknesses"), opportunities: pts("opportunities"), threats: pts("threats") },
     };
   } catch {
     return null;
@@ -85,8 +106,8 @@ export async function generateGuide(piq: string): Promise<Guide> {
       body: JSON.stringify({
         model,
         temperature: 0.6,
-        max_tokens: 16000,
-        reasoning_effort: "medium",
+        max_tokens: 24000,
+        reasoning_effort: "low",
         // JSON mode on the first try; if Groq rejects the reply as invalid JSON (400), retry without it and parse ourselves.
         ...(attempt === 0 ? { response_format: { type: "json_object" } } : {}),
         messages: [
@@ -114,5 +135,5 @@ export function preview(g: Guide): Guide {
   const seen = new Set<string>();
   for (const q of g.questions) if (picked.length < FREE_QUESTIONS && !seen.has(q.section)) { picked.push(q); seen.add(q.section); }
   for (const q of g.questions) if (picked.length < FREE_QUESTIONS && !picked.includes(q)) picked.push(q);
-  return { summary: g.summary, weakSpots: g.weakSpots.slice(0, 2), questions: picked.map((q) => ({ ...q, tip: "" })), direction: g.direction.slice(0, 1) };
+  return { summary: g.summary, weakSpots: g.weakSpots.slice(0, 2), questions: picked.map((q) => ({ ...q, tip: "", followUps: [] })), direction: g.direction.slice(0, 1), swot: { strengths: (g.swot?.strengths ?? []).slice(0, 1), weaknesses: [], opportunities: [], threats: [] } };
 }

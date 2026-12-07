@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { ownedProducts } from "@/lib/premiumAccess";
+import { ipComplete, ipText } from "@/content/interviewProfile";
 import { aiConfigured, generateGuide, GUIDE_LIMIT, GUIDE_PRODUCT, piqText, preview, type Guide } from "@/lib/piqGuide";
 
 export const maxDuration = 120;
@@ -51,13 +52,20 @@ export async function POST(req: Request) {
   if (count >= GUIDE_LIMIT) return nope(`You have used all ${GUIDE_LIMIT} generations for this SSB entry.`, 429);
 
   const a = attempt.data()!;
-  const data = { ...((master.data()?.data as Record<string, string>) ?? {}), ...((a.data as Record<string, string>) ?? {}) };
+  const m = (master.data()?.data as Record<string, string>) ?? {};
+  // Interview profile answers always come from the master copy, the PIQ from the entry's copy.
+  const data = { ...m, ...((a.data as Record<string, string>) ?? {}), ...Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith("ip_"))) };
   const filled = Object.values(data).filter((v) => String(v).trim()).length;
   if (filled < 8) return nope("Fill more of your PIQ first (name, family, education and hobbies at least).", 400);
 
+  if (!ipComplete(data)) return nope("Answer your interview profile questions first.", 400);
+
   let guide: Guide;
   try {
-    guide = await generateGuide(piqText(data, a));
+    guide = await generateGuide(`${piqText(data, a)}
+
+[Interview profile: the candidate's own answers]
+${ipText(data)}`);
   } catch (e) {
     const busy = e instanceof Error && e.message === "BUSY";
     return nope(busy ? "Many students are generating right now. Please try again in a minute." : e instanceof Error ? e.message : "Could not generate.", busy ? 503 : 502);

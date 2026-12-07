@@ -10,6 +10,7 @@ import { loadAttempt, loadMaster, type Attempt, type PiqData } from "@/lib/piqSt
 import { services } from "@/components/piq/MissionCard";
 import { ghostBtn, goldBtn } from "@/components/admin/ui";
 import { piqProgress } from "@/content/piq";
+import { ipVisible } from "@/content/interviewProfile";
 
 const cell = "border border-black px-1.5 py-1 align-top";
 
@@ -115,6 +116,15 @@ export default function PiqPrint() {
             )}
           </section>
         ))}
+        {ipVisible(data).some((q) => data[q.k]) && (
+          <section className="mt-4 break-before-page">
+            <h2 className="font-bold">Interview profile (candidate&apos;s own answers, not part of the official PIQ)</h2>
+            {ipVisible(data).filter((q) => data[q.k]).map((q) => (
+              <p key={q.k} className="mt-1 flex gap-2"><span>{q.q}:</span><span className="flex-1 border-b border-dotted border-black font-bold">{data[q.k]}</span></p>
+            ))}
+            {own && <Link href="/profile/questions" className="mt-2 inline-block font-sans text-xs font-bold text-[#1c4cb0] underline print:hidden [.pdf-mode_&]:hidden">Edit these answers</Link>}
+          </section>
+        )}
         <p className="mt-4 text-center text-[9px]">Practice copy generated on ssbmadesimple.com. Not an official form.</p>
       </article>
     </div>

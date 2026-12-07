@@ -12,9 +12,9 @@ export default function AiPromo({ wide = false }: { wide?: boolean }) {
             <Sparkles size={13} /> New · AI powered
           </span>
           <h3 className={`mt-3 font-black leading-tight text-navy ${wide ? "text-2xl sm:text-3xl" : "text-xl"}`}>Know your interview questions before the IO asks</h3>
-          <p className="mt-2 text-sm text-[#4d5b76]">Fill your PIQ and our AI reads it like an Interviewing Officer: 50+ questions on your family, studies, hobbies and past SSBs, with weak spots and a clear direction to prepare.</p>
+          <p className="mt-2 text-sm text-[#4d5b76]">Fill your PIQ and our AI reads it like an Interviewing Officer: 60+ questions with the follow-ups an IO really asks: rapid-fire CIQs, SWOT, friends, hometown, general awareness and your past SSBs.</p>
           <ul className="mt-3 grid gap-1.5 text-[0.82rem] font-semibold text-navy sm:grid-cols-2">
-            {["Built from your own PIQ", "Why the IO asks it", "Your weak spots", "Download as PDF"].map((x) => (
+            {["Built from your own PIQ", "IO follow-ups and OLQs", "Your SWOT and weak spots", "Download as PDF"].map((x) => (
               <li key={x} className="flex items-center gap-2"><Check size={14} strokeWidth={3.2} className="shrink-0 text-[#2f6b3a]" />{x}</li>
             ))}
           </ul>
@@ -23,7 +23,7 @@ export default function AiPromo({ wide = false }: { wide?: boolean }) {
           <Link href="/profile/questions" className="btn-gold btn-shine flex w-full items-center justify-center gap-2 !py-2.5 !text-sm">
             Try 5 questions free <ArrowRight size={16} />
           </Link>
-          <p className="mt-2 text-center text-[0.7rem] text-[#4d5b76]">Full set ₹149 · Included in the 30-Day Plan</p>
+          <p className="mt-2 text-center text-[0.7rem] text-[#4d5b76]">Full set ₹99 · Included in the 30-Day Plan</p>
         </div>
       </div>
     </div>
