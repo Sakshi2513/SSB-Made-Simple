@@ -177,7 +177,7 @@ export function PiqMeter({ data }: { data: PiqData }) {
       </ul>
       <div className="grid grid-cols-2 gap-2 border-t border-slate-200 p-3">
         <Link href="/profile/piq" className={solid}>{progress ? "Continue" : "Start PIQ"}</Link>
-        <Link href="/profile/print" className={outline}><Printer size={15} /> Print</Link>
+        <Link href="/profile/print" className={outline}><Printer size={15} /> View / PDF</Link>
       </div>
     </div>
   );

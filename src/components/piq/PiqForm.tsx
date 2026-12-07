@@ -108,7 +108,7 @@ export default function PiqForm() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/profile" className={ghostBtn}><ArrowLeft size={15} /> My profile</Link>
         <p className="text-sm font-bold text-slate-600 lg:hidden">{piqProgress(data)}% complete</p>
-        <Link href={attempt ? `/profile/print?attempt=${attempt.id}` : "/profile/print"} className={ghostBtn}><Printer size={15} /> Print</Link>
+        <Link href={attempt ? `/profile/print?attempt=${attempt.id}` : "/profile/print"} className={ghostBtn}><Printer size={15} /> View / PDF</Link>
       </div>
 
       {attempt && (

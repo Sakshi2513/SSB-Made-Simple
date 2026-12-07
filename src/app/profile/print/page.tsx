@@ -4,12 +4,12 @@ import PageHero from "@/components/PageHero";
 import ProfileNav from "@/components/piq/ProfileNav";
 import PiqPrint from "@/components/piq/PiqPrint";
 
-export const metadata: Metadata = { title: "Print PIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "My PIQ copy", robots: { index: false, follow: false } };
 
 export default function PiqPrintPage() {
   return (
     <>
-      <div className="print:hidden"><PageHero title="Print PIQ" subtitle="A practice copy of your filled form." /></div>
+      <div className="print:hidden"><PageHero title="Your PIQ" subtitle="View, edit, print or download your filled form." /></div>
       <ProfileNav />
       <section className="bg-slate-50 print:bg-white">
         <div className="container-x py-10 print:p-0">

@@ -78,7 +78,7 @@ export const aiConfigured = () => Boolean(process.env.GROQ_API_KEY);
 // One call to Groq's OpenAI-compatible endpoint. Retries once if the reply is not usable JSON.
 export async function generateGuide(piq: string): Promise<Guide> {
   const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
@@ -87,7 +87,8 @@ export async function generateGuide(piq: string): Promise<Guide> {
         temperature: 0.6,
         max_tokens: 16000,
         reasoning_effort: "medium",
-        response_format: { type: "json_object" },
+        // JSON mode on the first try; if Groq rejects the reply as invalid JSON (400), retry without it and parse ourselves.
+        ...(attempt === 0 ? { response_format: { type: "json_object" } } : {}),
         messages: [
           { role: "system", content: SYSTEM },
           { role: "user", content: `Candidate PIQ:\n${piq}` },
@@ -95,7 +96,11 @@ export async function generateGuide(piq: string): Promise<Guide> {
       }),
     });
     if (res.status === 429) throw new Error("BUSY");
-    if (!res.ok) throw new Error(`AI service error (${res.status})`);
+    if (!res.ok) {
+      console.error("Groq error", res.status, (await res.text()).slice(0, 500));
+      if (res.status === 400 && attempt < 2) continue;
+      throw new Error(`AI service error (${res.status})`);
+    }
     const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     const guide = parse(json.choices?.[0]?.message?.content ?? "");
     if (guide) return guide;

@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Printer } from "lucide-react";
+import { Download, Loader2, Pencil, Printer } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { cellKey, piqSections } from "@/content/piq";
 import { loadAttempt, loadMaster, type Attempt, type PiqData } from "@/lib/piqStore";
 import { services } from "@/components/piq/MissionCard";
-import { goldBtn } from "@/components/admin/ui";
+import { ghostBtn, goldBtn } from "@/components/admin/ui";
+import { piqProgress } from "@/content/piq";
 
 const cell = "border border-black px-1.5 py-1 align-top";
 
@@ -20,6 +22,35 @@ export default function PiqPrint() {
   const [data, setData] = useState<PiqData | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const sheet = useRef<HTMLElement>(null);
+  const own = uid === user?.uid;
+  const edit = (hash = "") => `/profile/piq${attemptId ? `?attempt=${attemptId}` : ""}${hash}`;
+
+  // Renders the sheet to an image and slices it into A4 pages.
+  async function download() {
+    if (!sheet.current) return;
+    setBusy(true);
+    try {
+      const [{ toPng }, { jsPDF }] = await Promise.all([import("html-to-image"), import("jspdf")]);
+      const el = sheet.current;
+      el.classList.add("pdf-mode");
+      const img = await toPng(el, { pixelRatio: 2, backgroundColor: "#ffffff" });
+      el.classList.remove("pdf-mode");
+      const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
+      const w = 190, h = (el.offsetHeight * w) / el.offsetWidth, page = 277;
+      for (let y = 0; y < h; y += page) {
+        if (y) doc.addPage();
+        doc.addImage(img, "PNG", 10, 10 - y, w, h, undefined, "FAST");
+        doc.setFillColor(255, 255, 255); doc.rect(0, 0, 210, 10, "F"); doc.rect(0, 287, 210, 10, "F");
+      }
+      doc.save(`PIQ${attempt?.entry ? "-" + attempt.entry : ""}.pdf`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not create the PDF.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   useEffect(() => {
     if (!uid) return;
@@ -35,10 +66,19 @@ export default function PiqPrint() {
 
   return (
     <div>
-      <div className="mb-4 flex justify-center print:hidden">
-        <button onClick={() => window.print()} className={goldBtn}><Printer size={16} /> Print or save as PDF</button>
+      <div className="sticky top-[69px] z-20 mx-auto mb-4 flex max-w-[190mm] flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe6f2] bg-white/95 p-3 shadow-sm backdrop-blur print:hidden lg:top-24">
+        <div>
+          <p className="text-sm font-black text-[#0c2556]">{piqProgress(data)}% complete</p>
+          {own && <p className="text-xs text-slate-500">Click any section to edit it.</p>}
+          {error && <p className="text-xs font-bold text-red-600">{error}</p>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {own && <Link href={edit()} className={ghostBtn}><Pencil size={15} /> Edit PIQ</Link>}
+          <button onClick={() => window.print()} className={ghostBtn}><Printer size={15} /> Print</button>
+          <button onClick={download} disabled={busy} className={goldBtn}>{busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} {busy ? "Preparing..." : "Download PDF"}</button>
+        </div>
       </div>
-      <article className="mx-auto max-w-[190mm] bg-white p-6 text-[11px] leading-snug text-black print:max-w-none print:p-0" style={{ fontFamily: '"Times New Roman", serif' }}>
+      <article ref={sheet} className="mx-auto max-w-[190mm] bg-white p-6 text-[11px] leading-snug text-black print:max-w-none print:p-0" style={{ fontFamily: '"Times New Roman", serif' }}>
         <p className="text-center font-bold underline">CONFIDENTIAL (PRACTICE COPY)</p>
         <h1 className="mb-3 text-center text-base font-bold">PERSONAL INFORMATION QUESTIONNAIRE</h1>
         {attempt && (
@@ -51,8 +91,9 @@ export default function PiqPrint() {
           </tbody>
         </table>
         {piqSections.map((s) => (
-          <section key={s.id} className="mt-3 break-inside-avoid">
-            <h2 className="font-bold">{s.no}. {s.title}</h2>
+          <section key={s.id} className={`group relative mt-3 break-inside-avoid rounded ${own ? "-mx-2 px-2 py-1 transition hover:bg-amber-50 [.pdf-mode_&]:hover:bg-transparent print:hover:bg-transparent" : ""}`}>
+            {own && <Link href={edit(`#piq-${s.id}`)} aria-label={`Edit ${s.title}`} className="absolute inset-0 z-10 print:hidden [.pdf-mode_&]:hidden" />}
+            <h2 className="flex items-center gap-2 font-bold">{s.no}. {s.title}{own && <span className="ml-auto hidden items-center gap-1 rounded-full bg-[#0c2556] px-2 py-0.5 font-sans text-[10px] text-white group-hover:inline-flex print:!hidden [.pdf-mode_&]:!hidden"><Pencil size={10} /> Edit</span>}</h2>
             {s.fields?.map((f) => (
               <p key={f.k} className="mt-1 flex gap-2">
                 <span>{f.label}:</span>
