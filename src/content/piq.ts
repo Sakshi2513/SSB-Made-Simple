@@ -1,6 +1,6 @@
 // The Personal Information Questionnaire (DIPR 107-A layout), described as data so the
 // form, the printable copy and the progress bar all stay in step.
-export type Field = { k: string; label: string; tip?: string; type?: "text" | "date" | "select" | "area"; options?: string[] };
+export type Field = { k: string; label: string; tip?: string; ex?: string; type?: "text" | "date" | "select" | "area"; options?: string[] };
 export type Table = { k: string; head: string[]; cols: string[]; rows: string[] };
 export type Section = { id: string; no: string; title: string; fields?: Field[]; table?: Table; tip?: string };
 
@@ -11,27 +11,27 @@ export const piqSections: Section[] = [
   {
     id: "personal", no: "2-3", title: "Name",
     fields: [
-      { k: "name", label: "Name in CAPITALS", tip: "Exactly as on your matriculation certificate." },
-      { k: "father", label: "Father's name" },
+      { k: "name", ex: "FIRST NAME MIDDLE NAME SURNAME", label: "Name in CAPITALS", tip: "Exactly as on your matriculation certificate." },
+      { k: "father", ex: "Father's full name", label: "Father's name" },
     ],
   },
   {
     id: "residence", no: "4", title: "Residence",
     tip: "Write place, district and state. Know the population and a few facts about each place.",
     fields: [
-      { k: "resMax", label: "Place of maximum residence (with approx. population)", type: "area" },
-      { k: "resPresent", label: "Present residence (with approx. population)", type: "area" },
-      { k: "resPermanent", label: "Permanent residence (with approx. population)", type: "area" },
+      { k: "resMax", ex: "Town, District, State (Population)", label: "Place of maximum residence (with approx. population)", type: "area" },
+      { k: "resPresent", ex: "Town, District, State (Population)", label: "Present residence (with approx. population)", type: "area" },
+      { k: "resPermanent", ex: "Town, District, State (Population)", label: "Permanent residence (with approx. population)", type: "area" },
       { k: "districtHq", label: "Is it a district headquarters?", type: "select", options: yesNo },
     ],
   },
   {
     id: "background", no: "5", title: "Background",
     fields: [
-      { k: "stateDistrict", label: "State and district" },
-      { k: "religion", label: "Religion" },
+      { k: "stateDistrict", ex: "State, District", label: "State and district" },
+      { k: "religion", ex: "Your religion", label: "Religion" },
       { k: "category", label: "SC / ST / OBC, if any", type: "select", options: ["None", "SC", "ST", "OBC"] },
-      { k: "motherTongue", label: "Mother tongue" },
+      { k: "motherTongue", ex: "Your mother tongue", label: "Mother tongue" },
       { k: "dob", label: "Date of birth", type: "date" },
       { k: "marital", label: "Marital status", type: "select", options: ["Single", "Married", "Widower"] },
     ],
@@ -41,7 +41,7 @@ export const piqSections: Section[] = [
     tip: "Be accurate. The Interviewing Officer often asks about each family member.",
     fields: [
       { k: "parentsAlive", label: "Are your parents alive?", type: "select", options: yesNo },
-      { k: "ageAtDeath", label: "If not, your age at the time of their death" },
+      { k: "ageAtDeath", ex: "Age in years (Father / Mother)", label: "If not, your age at the time of their death" },
     ],
     table: {
       k: "family", head: ["Particulars", "Education", "Occupation", "Monthly income"], cols: ["edu", "job", "income"],
@@ -60,20 +60,20 @@ export const piqSections: Section[] = [
   {
     id: "physical", no: "8-9", title: "Age, height and occupation",
     fields: [
-      { k: "age", label: "Age (years and months)" },
-      { k: "height", label: "Height (in metres)" },
-      { k: "weight", label: "Weight (in kg)" },
-      { k: "occupation", label: "Present occupation and personal monthly income, if any" },
+      { k: "age", ex: "Years and months", label: "Age (years and months)" },
+      { k: "height", ex: "Height in metres (0.00)", label: "Height (in metres)" },
+      { k: "weight", ex: "Weight in kg", label: "Weight (in kg)" },
+      { k: "occupation", ex: "Occupation, monthly income (or NIL)", label: "Present occupation and personal monthly income, if any" },
     ],
   },
   {
     id: "ncc", no: "10", title: "NCC training",
     fields: [
       { k: "ncc", label: "NCC training?", type: "select", options: yesNo },
-      { k: "nccTotal", label: "Total training (duration)" },
-      { k: "nccWing", label: "Wing" },
-      { k: "nccDivision", label: "Division" },
-      { k: "nccCert", label: "Certificate obtained" },
+      { k: "nccTotal", ex: "Duration in years / months", label: "Total training (duration)" },
+      { k: "nccWing", ex: "Army / Navy / Air", label: "Wing" },
+      { k: "nccDivision", ex: "Junior / Senior division", label: "Division" },
+      { k: "nccCert", ex: "A / B / C certificate", label: "Certificate obtained" },
     ],
   },
   {
@@ -84,8 +84,8 @@ export const piqSections: Section[] = [
   {
     id: "activities", no: "11 (b-d)", title: "Hobbies, activities and responsibility",
     fields: [
-      { k: "hobbies", label: "Hobbies / interests", type: "area", tip: "Choose ones you can talk about in depth." },
-      { k: "posts", label: "Positions of responsibility held (NCC, scouting, sports, other)", type: "area", tip: "Class monitor, captain, event organiser and similar all count." },
+      { k: "hobbies", ex: "Hobby 1, Hobby 2, Hobby 3", label: "Hobbies / interests", type: "area", tip: "Choose ones you can talk about in depth." },
+      { k: "posts", ex: "Post held (where, when)", label: "Positions of responsibility held (NCC, scouting, sports, other)", type: "area", tip: "Class monitor, captain, event organiser and similar all count." },
     ],
     table: { k: "extra", head: ["No.", "Activity group", "Duration", "Outstanding achievement"], cols: ["name", "duration", "award"], rows: rows(3) },
   },
@@ -93,8 +93,8 @@ export const piqSections: Section[] = [
     id: "service", no: "12-13", title: "Commission and service",
     fields: [
       { k: "commission", label: "Nature of commission", type: "select", options: ["Permanent", "Short Service"] },
-      { k: "serviceChoice", label: "Choice of service (in order)", tip: "Know why you chose this order." },
-      { k: "chances", label: "Chances already availed in all three services" },
+      { k: "serviceChoice", ex: "1st choice, 2nd choice, 3rd choice", label: "Choice of service (in order)", tip: "Know why you chose this order." },
+      { k: "chances", ex: "Army __, Navy __, Air Force __", label: "Chances already availed in all three services" },
     ],
   },
   {

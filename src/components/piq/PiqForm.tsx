@@ -149,9 +149,9 @@ export default function PiqForm() {
                       {f.options!.map((o) => <option key={o}>{o}</option>)}
                     </select>
                   ) : f.type === "area" ? (
-                    <textarea id={f.k} rows={2} className={inputCls} value={data[f.k] ?? ""} onChange={(e) => set(f.k, e.target.value)} />
+                    <textarea id={f.k} rows={2} placeholder={f.ex} className={inputCls} value={data[f.k] ?? ""} onChange={(e) => set(f.k, e.target.value)} />
                   ) : (
-                    <input id={f.k} type={f.type ?? "text"} className={inputCls} value={data[f.k] ?? ""} onChange={(e) => set(f.k, e.target.value)} />
+                    <input id={f.k} type={f.type ?? "text"} placeholder={f.ex} className={inputCls} value={data[f.k] ?? ""} onChange={(e) => set(f.k, e.target.value)} />
                   )}
                   {f.tip && <p className="mt-1 text-xs text-[#6b7589]">{f.tip}</p>}
                 </div>
