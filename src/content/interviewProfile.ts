@@ -12,6 +12,10 @@ const isnt = (k: string, ...v: string[]) => (a: Record<string, string>) => Boole
 const list: IpQuestion[] = [
   { k: "ip_now", group: "You now", q: "What are you doing at present?", hint: "Choose all that apply.", multi: true, options: ["Studying", "Working", "Only preparing", "Other"] },
   { k: "ip_job", group: "You now", q: "Where do you work, and since when?", show: is("ip_now", "Working") },
+  { k: "ip_serving", group: "You now", q: "Are you serving in the Armed Forces or CAPF?", hint: "Soldier, sailor, airman, or CAPF / police personnel.", options: ["No", "Yes, Army", "Yes, Navy", "Yes, Air Force", "Yes, CAPF / police"] },
+  { k: "ip_servDetail", group: "You now", q: "Your rank, trade or branch, and years of service", show: isnt("ip_serving", "No") },
+  { k: "ip_servCO", group: "You now", q: "Does your unit / CO know and support your SSB?", options: ["Yes", "No", "Partly"], show: isnt("ip_serving", "No") },
+  { k: "ip_jobLeave", group: "You now", q: "Does your employer know you are at the SSB?", options: ["Yes", "No"], show: is("ip_now", "Working") },
   { k: "ip_stream", group: "You now", q: "Your stream of study", options: ["Science (PCM)", "Science (PCB)", "Engineering", "Commerce", "Arts / Humanities", "Other"] },
   { k: "ip_gap", group: "Studies", q: "Any gap year, drop or break in studies?", options: yn },
   { k: "ip_gapWhy", group: "Studies", q: "When, and why?", show: is("ip_gap", "Yes") },
@@ -25,6 +29,7 @@ const list: IpQuestion[] = [
   { k: "ip_attempts", group: "Choices", q: "SSB attempts before this one", options: ["None", "1", "2", "3 or more"] },
   { k: "ip_lastResult", group: "Choices", q: "Result of your last attempt", options: ["Screened out", "Conference out", "Recommended, medically out", "Recommended, not in merit"], show: isnt("ip_attempts", "None") },
   { k: "ip_family", group: "Family", q: "Does your family support your decision to join?", options: ["Fully", "Partly", "No"] },
+  { k: "ip_money", group: "Family", q: "Has your family faced a financial crisis?", options: yn },
   { k: "ip_onlySon", group: "Family", q: "Are you the only son / only earning hope of the family?", options: yn },
   { k: "ip_rel", group: "Personal", q: "Are you in a relationship?", options: ["Yes", "No", "Prefer not to say"] },
   { k: "ip_relSupport", group: "Personal", q: "Does your partner know and support your decision?", options: ["Yes", "No", "Not discussed"], show: is("ip_rel", "Yes") },
