@@ -14,6 +14,7 @@ export default function IpWizard({ onDone, start = 0 }: { onDone: () => void; st
   const [consent, setConsent] = useState(false);
   const [i, setI] = useState(start);
   const [text, setText] = useState("");
+  const [multi, setMulti] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -23,7 +24,11 @@ export default function IpWizard({ onDone, start = 0 }: { onDone: () => void; st
 
   const qs = all ? ipVisible(all) : [];
   const q = qs[i];
-  useEffect(() => { if (q && all) setText(q.options ? "" : all[q.k] ?? ""); }, [q, all]);
+  useEffect(() => {
+    if (!q || !all) return;
+    setText(q.options ? "" : all[q.k] ?? "");
+    setMulti((all[q.k] ?? "").split(", ").filter((x) => q.options?.includes(x)));
+  }, [q, all]);
 
   if (!all) return <div className={`${panel} p-6 text-sm text-slate-500`}>{error || "Loading..."}</div>;
 
@@ -67,13 +72,24 @@ export default function IpWizard({ onDone, start = 0 }: { onDone: () => void; st
           <h3 className="mt-1 text-lg font-black text-slate-900">{q.q}</h3>
           {q.hint && <p className="mt-0.5 text-sm text-slate-500">{q.hint}</p>}
           {q.options ? (
+            <>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              {q.options.map((o) => (
-                <button key={o} disabled={saving} onClick={() => answer(o)} className={`flex items-center justify-between rounded-xl border-2 px-4 py-3 text-left text-sm font-bold transition ${all[q.k] === o ? "border-[#1c4cb0] bg-blue-50 text-[#0c2556]" : "border-slate-200 text-slate-700 hover:border-[#1c4cb0]"}`}>
-                  {o} {all[q.k] === o && <Check size={16} />}
-                </button>
-              ))}
+              {q.options.map((o) => {
+                const on = q.multi ? multi.includes(o) : all[q.k] === o;
+                return (
+                  <button key={o} disabled={saving} aria-pressed={on} onClick={() => (q.multi ? setMulti(on ? multi.filter((x) => x !== o) : [...multi, o]) : answer(o))} className={`flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-bold transition ${on ? "border-[#1c4cb0] bg-blue-50 text-[#0c2556]" : "border-slate-200 text-slate-700 hover:border-[#1c4cb0]"}`}>
+                    {o}
+                    {q.multi ? <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 ${on ? "border-[#1c4cb0] bg-[#1c4cb0] text-white" : "border-slate-300"}`}>{on && <Check size={13} strokeWidth={3} />}</span> : on && <Check size={16} />}
+                  </button>
+                );
+              })}
             </div>
+            {q.multi && (
+              <button disabled={!multi.length || saving} onClick={() => answer(q.options!.filter((o) => multi.includes(o)).join(", "))} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#1c4cb0] px-4 py-2.5 text-sm font-bold text-white disabled:bg-slate-300">
+                {saving ? <Loader2 size={16} className="animate-spin" /> : <ArrowRight size={16} />} {i + 1 === qs.length ? "Finish" : `Next (${multi.length} selected)`}
+              </button>
+            )}
+            </>
           ) : (
             <form onSubmit={(e) => { e.preventDefault(); if (text.trim().length >= 2) answer(text); }} className="mt-4">
               <textarea autoFocus rows={2} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (text.trim().length >= 2) answer(text); } }} className="w-full rounded-xl border-2 border-slate-200 px-4 py-3 text-sm focus:border-[#1c4cb0] focus:outline-none" placeholder="Type your answer (write - if it does not apply)" />
