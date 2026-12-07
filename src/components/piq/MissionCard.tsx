@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, CheckCircle2, Circle, ClipboardList, ListChecks, Printer, Target } from "lucide-react";
 import { piqProgress, piqSections } from "@/content/piq";
@@ -45,41 +46,87 @@ export function Stats({ days, progress, entries, done }: { days: number | null; 
 }
 
 const fields = [
-  ["entry", "Entry", "e.g. CDS"],
+  ["entry", "Entry", "e.g. CDS, NDA, AFCAT, TES"],
   ["course", "Course", "e.g. 162 CDS (OTA), April 2027"],
   ["board", "Selection board and place", "e.g. 19 SSB, Allahabad"],
 ] as const;
 
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// Every field is required, and each one is checked for a sensible value.
+export function checkMission(f: MissionForm): Partial<Record<keyof MissionForm, string>> {
+  const e: Partial<Record<keyof MissionForm, string>> = {};
+  const today = new Date();
+  const max = new Date(today.getFullYear() + 2, today.getMonth(), today.getDate());
+  const text = (v: string) => v.trim().replace(/\s+/g, " ");
+  if (!services[f.service]) e.service = "Choose Army, Navy or Air Force.";
+  if (!f.ssbDate) e.ssbDate = "Enter your reporting date.";
+  else if (f.ssbDate < iso(today)) e.ssbDate = "The date cannot be in the past.";
+  else if (f.ssbDate > iso(max)) e.ssbDate = "Enter a date within the next 2 years.";
+  if (!/^[A-Za-z][A-Za-z0-9 .()&/-]{1,39}$/.test(text(f.entry))) e.entry = "Enter your entry, e.g. CDS or NDA (letters, at least 2).";
+  const course = text(f.course);
+  if (course.length < 3 || !/[A-Za-z]/.test(course)) e.course = "Enter your course, e.g. 162 CDS (OTA).";
+  const board = text(f.board);
+  if (!/\d/.test(board) || !/[A-Za-z]{3,}/.test(board.replace(/ssb/gi, ""))) e.board = "Enter the board number and place, e.g. 19 SSB, Allahabad.";
+  const goal = text(f.goal);
+  if (goal.length < 10 || goal.split(" ").length < 3) e.goal = "Write at least one short sentence (3 words or more).";
+  return e;
+}
+
 export function MissionBuilder({ form, setForm, create, busy }: { form: MissionForm; setForm: (f: MissionForm) => void; create: () => void; busy: boolean }) {
+  const [tried, setTried] = useState(false);
+  const errors = checkMission(form);
+  const show = (k: keyof MissionForm) => (tried ? errors[k] : undefined);
   const put = (k: keyof MissionForm, v: string) => setForm({ ...form, [k]: v });
+  const box = (k: keyof MissionForm) => `${inputCls} ${show(k) ? "!border-red-400 !bg-red-50/40" : ""}`;
+  const err = (k: keyof MissionForm) => show(k) && <p id={`m-${k}-err`} className="mt-1 text-xs font-semibold text-red-600">{show(k)}</p>;
+  const today = new Date();
+  function submit() {
+    setTried(true);
+    if (Object.keys(errors).length) return document.getElementById(`m-${Object.keys(errors)[0]}`)?.focus();
+    setForm({ ...form, entry: form.entry.trim().toUpperCase(), course: form.course.trim(), board: form.board.trim(), goal: form.goal.trim() });
+    create();
+  }
+  const req = <span className="text-red-500" aria-hidden="true"> *</span>;
   return (
-    <form className={panel} onSubmit={(e) => { e.preventDefault(); create(); }}>
+    <form noValidate className={panel} onSubmit={(e) => { e.preventDefault(); submit(); }}>
       <div className={panelHead}>
-        <div><h2 className={panelTitle}>New SSB entry</h2><p className="text-sm text-slate-500">Add your date and course in your own words.</p></div>
+        <div><h2 className={panelTitle}>New SSB entry</h2><p className="text-sm text-slate-500">All fields are required. Enter the details from your call-up letter.</p></div>
       </div>
       <div className="grid gap-4 p-5 sm:grid-cols-2">
-        <fieldset className="sm:col-span-2">
-          <legend className={label}>Service</legend>
-          <div className="grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1">
+        <fieldset className="sm:col-span-2" aria-describedby={show("service") ? "m-service-err" : undefined}>
+          <legend className={label}>Service{req}</legend>
+          <div id="m-service" tabIndex={-1} className={`grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1 outline-none ${show("service") ? "ring-2 ring-red-400" : ""}`}>
             {Object.entries(services).map(([k, v]) => (
               <label key={k} className={`flex cursor-pointer items-center justify-center gap-2 rounded-md px-2 py-2 text-sm font-bold transition focus-within:ring-2 focus-within:ring-[#1c4cb0] ${form.service === k ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>
-                <input type="radio" name="service" value={k} checked={form.service === k} onChange={() => put("service", k)} className="sr-only" />
+                <input type="radio" name="service" value={k} required checked={form.service === k} onChange={() => put("service", k)} className="sr-only" />
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: v.color }} /> {v.short}
               </label>
             ))}
           </div>
+          {err("service")}
         </fieldset>
-        <div><label className={label} htmlFor="m-date">Reporting date</label><input id="m-date" type="date" required className={inputCls} value={form.ssbDate} onChange={(e) => put("ssbDate", e.target.value)} /></div>
+        <div>
+          <label className={label} htmlFor="m-ssbDate">Reporting date{req}</label>
+          <input id="m-ssbDate" type="date" required min={iso(today)} max={iso(new Date(today.getFullYear() + 2, today.getMonth(), today.getDate()))} aria-invalid={Boolean(show("ssbDate"))} className={box("ssbDate")} value={form.ssbDate} onChange={(e) => put("ssbDate", e.target.value)} />
+          {err("ssbDate")}
+        </div>
         {fields.map(([k, name, hint]) => (
-          <div key={k}><label className={label} htmlFor={`m-${k}`}>{name}</label><input id={`m-${k}`} maxLength={60} autoComplete="off" className={inputCls} value={form[k]} onChange={(e) => put(k, e.target.value)} placeholder={hint} /></div>
+          <div key={k}>
+            <label className={label} htmlFor={`m-${k}`}>{name}{req}</label>
+            <input id={`m-${k}`} required maxLength={60} autoComplete="off" aria-invalid={Boolean(show(k))} className={box(k)} value={form[k]} onChange={(e) => put(k, e.target.value)} placeholder={hint} />
+            {err(k)}
+          </div>
         ))}
         <div className="sm:col-span-2">
-          <label className={label} htmlFor="m-goal">My goal <span className="font-normal text-slate-400">({form.goal.length}/140)</span></label>
-          <textarea id="m-goal" rows={2} maxLength={140} className={inputCls} value={form.goal} onChange={(e) => put("goal", e.target.value)} placeholder="Why I will make it" />
+          <label className={label} htmlFor="m-goal">My goal{req} <span className="font-normal text-slate-400">({form.goal.length}/140)</span></label>
+          <textarea id="m-goal" required rows={2} maxLength={140} aria-invalid={Boolean(show("goal"))} className={box("goal")} value={form.goal} onChange={(e) => put("goal", e.target.value)} placeholder="Why I will make it" />
+          {err("goal")}
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-3 rounded-b-xl border-t border-slate-200 bg-slate-50 px-5 py-3">
-        <button disabled={!form.ssbDate || busy} className={solid}>{busy ? "Saving..." : "Create entry"} <ArrowRight size={15} /></button>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-slate-200 bg-slate-50 px-5 py-3">
+        <p className="text-xs font-semibold text-slate-500">{tried && Object.keys(errors).length ? <span className="text-red-600">Please fix {Object.keys(errors).length} field{Object.keys(errors).length > 1 ? "s" : ""} above.</span> : "Fields marked * are required."}</p>
+        <button disabled={busy} className={solid}>{busy ? "Saving..." : "Create entry"} <ArrowRight size={15} /></button>
       </div>
     </form>
   );

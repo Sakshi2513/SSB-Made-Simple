@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Pencil, Printer, Trash2 } from "lucide-react";
+import { Pencil, Sparkles, Printer, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import AccountBar from "@/components/piq/AccountBar";
 import { dayPlan, piqProgress } from "@/content/piq";
-import { EntryPreview, MissionBuilder, panel, panelHead, panelTitle, PiqMeter, services, Stats } from "@/components/piq/MissionCard";
+import { checkMission, EntryPreview, MissionBuilder, panel, panelHead, panelTitle, PiqMeter, services, Stats } from "@/components/piq/MissionCard";
 import { addAttempt, daysLeft, loadAttempts, loadMaster, upcomingAttempts, removeAttempt, updateAttempt, type Attempt, type Master } from "@/lib/piqStore";
 import { ghostBtn, inputCls } from "@/components/admin/ui";
 
@@ -47,10 +47,11 @@ export default function PiqHome() {
   const today = left === null || left > 30 ? null : Math.min(30, 31 - Math.max(left, 1));
 
   async function create() {
-    if (!form.ssbDate) return setError("");
+    if (Object.keys(checkMission(form)).length) return;
+    const clean = { ...form, entry: form.entry.trim().toUpperCase(), course: form.course.trim(), board: form.board.trim(), goal: form.goal.trim() };
     setBusy(true);
     try {
-      const id = await addAttempt(user!.uid, { ...form, batch: "", chest: "", roll: "", result: "", notes: "", data: master!.data, done: [] });
+      const id = await addAttempt(user!.uid, { ...clean, batch: "", chest: "", roll: "", result: "", notes: "", data: master!.data, done: [] });
       router.push(`/profile/piq?attempt=${id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save");
@@ -97,6 +98,7 @@ export default function PiqHome() {
                       {d !== null && <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${d < 0 ? "bg-slate-100 text-slate-500" : "bg-blue-50 text-[#1c4cb0]"}`}>{d < 0 ? "Completed" : d === 0 ? "Today" : `${d} days`}</span>}
                       <div className="flex gap-2">
                         <Link href={`/profile/piq?attempt=${a.id}`} className={ghostBtn}><Pencil size={14} /> PIQ</Link>
+                        <Link href={`/profile/questions?attempt=${a.id}`} className={ghostBtn}><Sparkles size={14} /> Questions</Link>
                         <Link href={`/profile/print?attempt=${a.id}`} aria-label="Print entry" className={ghostBtn}><Printer size={14} /></Link>
                         <button onClick={() => remove(a)} aria-label="Delete entry" className="rounded-xl border-2 border-red-100 px-3 text-red-600 hover:bg-red-50"><Trash2 size={14} /></button>
                       </div>

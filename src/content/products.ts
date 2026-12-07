@@ -23,8 +23,8 @@ export const builtinProducts: Product[] = [
     price: 999,
     type: "plan",
     durationDays: 90,
-    includes: [...packIds, ...bookIds],
-    features: ["All 8 SSB tasks, decoded", "40+ hands-on drills", "220+ interview questions", "Day-0 document checklist", "Every premium pack and all three service books included"],
+    includes: [...packIds, ...bookIds, "piq-guide"],
+    features: ["All 8 SSB tasks, decoded", "40+ hands-on drills", "220+ interview questions", "Day-0 document checklist", "Every premium pack, all three service books and AI interview questions included"],
     accent: "#ffd21f",
     order: 0,
     active: true,
@@ -36,6 +36,7 @@ export const builtinProducts: Product[] = [
   { id: "book-army", name: "Indian Army: Complete Guide", price: 59, type: "book", durationDays: 90, includes: [], features: ["60 pages", "Updated till Dec 2026", "Role, ranks, commands, equipment, interview Q&A"], accent: "#9bd45a", order: 10, active: true },
   { id: "book-navy", name: "Indian Navy: Complete Guide", price: 59, type: "book", durationDays: 90, includes: [], features: ["30 pages", "Updated till Dec 2026", "Organisation, ships, ranks, interview Q&A"], accent: "#6db4ff", order: 11, active: true },
   { id: "book-airforce", name: "Indian Air Force: Complete Guide", price: 59, type: "book", durationDays: 90, includes: [], features: ["52 pages", "Updated till Dec 2026", "Commands, aircraft, ranks, interview Q&A"], accent: "#ffd21f", order: 12, active: true },
+  { id: "piq-guide", name: "AI Interview Questions (from your PIQ)", price: 149, type: "book", durationDays: 90, includes: [], features: ["45-60 questions built from your own PIQ", "Why each is asked and how to prepare", "Weak spots and a 30-day direction", "All your SSB entries, PDF download"], accent: "#1c4cb0", order: 14, active: true },
   { id: "bundle-books", name: "All 3 Service Guides", price: 149, type: "book", durationDays: 90, includes: bookIds, features: ["Army, Navy and Air Force guides", "142 pages in total", "Updated till Dec 2026"], accent: "#ff8f1f", order: 13, active: true },
 ];
 

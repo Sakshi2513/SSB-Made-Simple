@@ -18,7 +18,7 @@ export default function PiqAdmin() {
               <p className="font-extrabold text-[#0c2556]">{String(r.name || "Unnamed")}</p>
               <p className="text-xs text-[#6b7589]">{String(r.email ?? "")} · {piqProgress((r.data as Record<string, string>) ?? {})}% complete</p>
             </div>
-            <Link href={`/profile/print?uid=${r.id}`} target="_blank" className={ghostBtn}>View PIQ</Link>
+            <span className="flex gap-2"><Link href={`/profile/print?uid=${r.id}`} target="_blank" className={ghostBtn}>View PIQ</Link><Link href={`/profile/questions?uid=${r.id}`} target="_blank" className={ghostBtn}>AI questions</Link></span>
           </li>
         ))}
       </ul>
