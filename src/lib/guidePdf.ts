@@ -15,7 +15,7 @@ async function dataUrl(src: string) {
 }
 const ascii = (t: string) => t.replace(/[^\x20-\x7e]/g, (c) => ({ "“": '"', "”": '"', "’": "'", "‘": "'", "–": "-", "—": "-", "₹": "Rs ", "→": "->", "…": "...", "‑": "-", "·": "|" })[c] ?? "");
 
-export async function saveReport(g: ReportGuide, title: string, name: string, img?: { logo: string; mark: string }) {
+export async function saveReport(g: ReportGuide, title: string, name: string, img?: { logo: string; mark: string }, bank?: [string, string[]][]) {
   const { jsPDF, GState } = await import("jspdf");
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   const pics = img ?? { logo: await dataUrl("/brand/emblem-pdf.jpg"), mark: await dataUrl("/brand/emblem-watermark.png") };
@@ -120,6 +120,18 @@ export async function saveReport(g: ReportGuide, title: string, name: string, im
       const r = lines(d, CW - 9, 9.5); need(r.length * lh(9.5) + 3);
       doc.setDrawColor(...NAVY); doc.setLineWidth(0.3); doc.rect(M, y - 3, 3.5, 3.5, "S");
       write(r, M + 8, 9.5, false, INK); y += 2;
+    });
+  }
+
+  // Standard IO question bank
+  if (bank?.length) {
+    page();
+    heading("IO question bank");
+    const intro = lines("The common questions IOs ask every candidate. Prepare an honest answer for each.", CW, 9.5); write(intro, M, 9.5, false, MUTED); y += 3;
+    bank.forEach(([cat, qs]) => {
+      need(14); font(10.5, true, BLUE); doc.text(ascii(cat), M, y); y += 5.5;
+      qs.forEach((q, i) => { const r = lines(`${i + 1}.  ${q}`, CW - 4, 9); need(r.length * lh(9) + 1); write(r, M + 3, 9, false, INK); y += 0.8; });
+      y += 3;
     });
   }
 

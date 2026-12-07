@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { ownedProducts } from "@/lib/premiumAccess";
+import { ioBankCount, ioQuestionBank } from "@/content/ioQuestionBank";
 import { ipComplete, ipText } from "@/content/interviewProfile";
 import { aiConfigured, generateGuide, GUIDE_LIMIT, GUIDE_PRODUCT, piqText, preview, type Guide } from "@/lib/piqGuide";
 
@@ -22,7 +23,7 @@ async function context(req: Request, attemptId: string, uidParam?: string | null
 
 function reply(guide: Guide | null, count: number, full: boolean, at: number) {
   return Response.json(
-    { guide: guide ? (full ? guide : preview(guide)) : null, total: guide?.questions.length ?? 0, full, remaining: Math.max(0, GUIDE_LIMIT - count), at, ai: aiConfigured() },
+    { guide: guide ? (full ? guide : preview(guide)) : null, bank: guide && full ? ioQuestionBank : null, bankCount: ioBankCount, total: guide?.questions.length ?? 0, counts: Object.entries((guide?.questions ?? []).reduce<Record<string, number>>((m, q) => ({ ...m, [q.section]: (m[q.section] ?? 0) + 1 }), {})), full, remaining: Math.max(0, GUIDE_LIMIT - count), at, ai: aiConfigured() },
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }

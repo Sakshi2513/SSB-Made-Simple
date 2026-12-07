@@ -16,7 +16,7 @@ import { panel, services } from "./MissionCard";
 type Q = { section: string; q: string; why: string; tip: string; olq?: string; followUps?: string[] };
 type Swot = { strengths: string[]; weaknesses: string[]; opportunities: string[]; threats: string[] };
 type Guide = { summary: string; weakSpots: string[]; questions: Q[]; direction: string[]; swot?: Swot };
-type State = { guide: Guide | null; total: number; full: boolean; remaining: number; at: number; ai: boolean };
+type State = { guide: Guide | null; total: number; counts?: [string, number][]; bank?: [string, string[]][] | null; bankCount?: number; full: boolean; remaining: number; at: number; ai: boolean };
 
 const solid = "inline-flex items-center justify-center gap-2 rounded-lg bg-[#1c4cb0] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0c2556] disabled:cursor-not-allowed disabled:bg-slate-300";
 const bearer = async () => ({ Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` });
@@ -136,7 +136,7 @@ export default function PiqQuestions() {
                 ))}
               </div>
               {state!.full ? (
-                <button onClick={() => saveReport(g, title, otherUid ? "" : user.displayName ?? "")} className="btn-gold inline-flex items-center justify-center gap-2 !py-2.5 !text-sm"><Download size={16} /> Download PDF report</button>
+                <button onClick={() => saveReport(g, title, otherUid ? "" : user.displayName ?? "", undefined, state!.bank ?? undefined)} className="btn-gold inline-flex items-center justify-center gap-2 !py-2.5 !text-sm"><Download size={16} /> Download PDF report</button>
               ) : (
                 <BuyButton productId="piq-guide" label="Unlock all for ₹99" price={99} className="btn-gold btn-shine w-full !py-2.5 !text-sm" />
               )}
@@ -267,14 +267,15 @@ export default function PiqQuestions() {
 
           {/* Questions */}
           <div className={panel}>
-            <div className="sticky top-[69px] z-10 border-b border-slate-100 bg-white/95 px-5 py-3 backdrop-blur lg:top-[88px]">
+            {!locked && <div className="sticky top-[69px] z-10 border-b border-slate-100 bg-white/95 px-5 py-3 backdrop-blur lg:top-[88px]">
               <div className="flex gap-1.5 overflow-x-auto pb-0.5">
                 <button onClick={() => setFilter("")} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${!filter ? "bg-[#0c2556] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>All · {g.questions.length}</button>
                 {sections.map((sec) => (
                   <button key={sec} onClick={() => setFilter(sec)} className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ${filter === sec ? "bg-[#0c2556] text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{sec} · {g.questions.filter((q) => q.section === sec).length}</button>
                 ))}
               </div>
-            </div>
+            </div>}
+            {locked && <p className="border-b border-slate-100 px-5 py-3 text-sm font-bold text-slate-700">Free preview · {g.questions.length} of {state!.total} questions</p>}
             <ol className="space-y-3 p-4 sm:p-5">
               {shown.map((q, i) => (
                 <li key={q.n}>
@@ -305,22 +306,44 @@ export default function PiqQuestions() {
               ))}
             </ol>
             {locked && (
-              <div className="relative overflow-hidden rounded-b-xl border-t border-slate-200">
-                <ul aria-hidden="true" className="select-none space-y-3 px-5 py-5 blur-[3px]">
-                  {["Tell me about your father's work and how it shaped you?", "Why did your marks change between Class 10 and 12?", "Your backup is safer, why risk this?", "What is the population of your district and its main crop?"].map((t) => <li key={t} className="rounded-xl border border-slate-200 p-4 text-sm font-bold text-slate-400">{t}</li>)}
-                </ul>
-                <div className="absolute inset-0 grid place-items-center bg-gradient-to-b from-white/40 to-white p-4">
-                  <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
-                    <Lock className="mx-auto text-[#1c4cb0]" size={26} />
-                    <p className="mt-2 text-lg font-black text-slate-900">Unlock all {state!.total} questions</p>
-                    <p className="mt-1 text-sm text-slate-500">Every question with the IO&apos;s follow-ups and how to prepare, rapid-fire CIQs, your SWOT, weak spots, direction and the PDF report. All your SSB entries, 90 days.</p>
-                    <BuyButton productId="piq-guide" label="Unlock for ₹99" price={99} className={`${solid} mt-4 w-full`} />
-                    <p className="mt-2 text-xs text-slate-400">Included free in the 30-Day SSB Action Plan.</p>
-                  </div>
+              <div className="border-t border-slate-200 bg-gradient-to-br from-[#0c2556] to-[#1c4cb0] p-6 text-white sm:p-8">
+                <div className="mx-auto max-w-2xl text-center">
+                  <Lock className="mx-auto text-gold" size={26} />
+                  <p className="mt-2 text-xl font-black">{state!.total - g.questions.length} more questions are waiting for you</p>
+                  <p className="mt-1 text-sm text-white/75">With the IO&apos;s follow-ups, how to prepare, rapid-fire CIQs, your full SWOT, every weak spot, your direction and the PDF report. All your SSB entries, 90 days.</p>
+                  {state!.counts && (
+                    <ul className="mt-4 flex flex-wrap justify-center gap-1.5">
+                      {state!.counts.map(([sec, n]) => <li key={sec} className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-bold"><Lock size={10} /> {sec} · {n}</li>)}
+                      {state!.bankCount ? <li className="flex items-center gap-1 rounded-full bg-gold/20 px-2.5 py-1 text-xs font-bold text-gold"><Lock size={10} /> + IO question bank · {state!.bankCount}</li> : null}
+                    </ul>
+                  )}
+                  <BuyButton productId="piq-guide" label="Unlock full set for ₹99" price={99} className="btn-gold btn-shine mx-auto mt-5 w-full max-w-xs !py-3 !text-sm" />
+                  <p className="mt-2 text-xs text-white/60">Included free in the 30-Day SSB Action Plan.</p>
                 </div>
               </div>
             )}
           </div>
+          {state!.bank && (
+            <div className={panel}>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-widest text-[#1c4cb0]">Bonus</p>
+                  <h3 className="text-lg font-black text-slate-900">IO question bank · {state!.bankCount} standard questions</h3>
+                  <p className="text-sm text-slate-500">The common questions IOs ask every candidate. Prepare an honest answer for each.</p>
+                </div>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {state!.bank.map(([cat, qs]) => (
+                  <details key={cat} className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+                      {cat}<span className="flex items-center gap-2 text-xs text-slate-400">{qs.length}<span className="transition group-open:rotate-90">›</span></span>
+                    </summary>
+                    <ol className="list-decimal space-y-1.5 px-5 pb-4 pl-10 text-sm text-slate-700">{qs.map((q) => <li key={q}>{q}</li>)}</ol>
+                  </details>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="px-1 text-center text-xs text-slate-400">Made by AI from your PIQ, as practice guidance. Always answer the board honestly, in your own words.</p>
         </>
       )}

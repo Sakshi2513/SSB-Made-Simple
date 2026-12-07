@@ -21,7 +21,7 @@ export default function AiPromo({ wide = false }: { wide?: boolean }) {
         </div>
         <div className={wide ? "" : "mt-4"}>
           <Link href="/profile/questions" className="btn-gold btn-shine flex w-full items-center justify-center gap-2 !py-2.5 !text-sm">
-            Try 5 questions free <ArrowRight size={16} />
+            Try 12 questions free <ArrowRight size={16} />
           </Link>
           <p className="mt-2 text-center text-[0.7rem] text-[#4d5b76]">Full set ₹99 · Included in the 30-Day Plan</p>
         </div>

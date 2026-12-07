@@ -5,7 +5,7 @@ import { cellKey, piqSections } from "@/content/piq";
 // The model and key are set in the environment, so the provider can change without touching pages.
 export const GUIDE_PRODUCT = "piq-guide";
 export const GUIDE_LIMIT = 3; // generations per SSB entry
-export const FREE_QUESTIONS = 5;
+export const FREE_QUESTIONS = 12;
 
 export type GuideQuestion = { section: string; q: string; why: string; tip: string; olq: string; followUps: string[] };
 export type Swot = { strengths: string[]; weaknesses: string[]; opportunities: string[]; threats: string[] };
