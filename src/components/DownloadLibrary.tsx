@@ -126,37 +126,34 @@ export default function DownloadLibrary({ items, limit, compact }: { items: Down
       {!user && <p className="mt-3 text-sm font-semibold text-[#4d5b76]">Log in free to download.</p>}
       {user && !limit && <p className="mt-3 text-sm font-semibold text-[#4d5b76]">Everything you download is saved in <Link href="/profile/library#downloads" className="font-bold text-[#1c4cb0] hover:underline">My Downloads</Link>.</p>}
       {shown.length === 0 && <p className="py-10 text-center text-sm text-[#6b7589]">No files found.</p>}
-      <div className="mt-4 gap-4 md:columns-2">
-        {topics.filter((t) => shown.some((d) => top(d) === t)).map((t) => (
-          <section key={t} aria-label={labels[t] ?? t} className="mb-5 break-inside-avoid">
-            <h3 className="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#6b7589]">{labels[t] ?? t}</h3>
-            <ul className="divide-y divide-[#eef1f6] overflow-hidden rounded-xl border border-[#dfe6f2] bg-white">
-              {shown.filter((d) => top(d) === t).map((d) => {
-                const slides = /PowerPoint/i.test(d.description);
-                const Icon = slides ? Presentation : FileText;
-                const body = (
-                  <>
-                    <Icon size={18} className="shrink-0" style={{ color: colours[t] ?? "#1c4cb0" }} />
-                    <span className="min-w-0 flex-1 text-sm font-bold text-[#0c2556]">{d.title}</span>
-                    <span className="text-xs font-medium text-[#6b7589]">{d.file ? (slides ? "Slides" : "PDF") : "Coming soon"}</span>
-                    {d.file && <span className="text-[#1c4cb0]">{busy === d.file ? <Loader2 size={16} className="animate-spin" /> : user ? <Download size={16} /> : <Lock size={15} />}</span>}
-                  </>
-                );
-                const row = "flex w-full items-center gap-3 px-4 py-3 text-left";
-                return (
-                  <li key={d.file ?? d.title}>
-                    {d.file ? (
-                      <button type="button" onClick={() => download(d)} disabled={busy === d.file} aria-label={user ? `Download ${d.title}` : `Log in to download ${d.title}`} className={`${row} hover:bg-[#f6f8fc]`}>{body}</button>
-                    ) : (
-                      <div className={`${row} opacity-60`}>{body}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <ul className="mt-4 grid gap-2.5 md:grid-cols-2">
+        {topics.flatMap((t) => shown.filter((d) => top(d) === t)).map((d) => {
+          const t = top(d);
+          const slides = /PowerPoint/i.test(d.description);
+          const Icon = slides ? Presentation : FileText;
+          const c = colours[t] ?? "#1c4cb0";
+          const body = (
+            <>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg" style={{ background: `${c}14`, color: c }}><Icon size={17} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-[#0c2556]">{d.title}</span>
+                <span className="text-[0.7rem] font-semibold uppercase tracking-wider text-[#6b7589]">{labels[t] ?? t} · {d.file ? (slides ? "Slides" : "PDF") : "Coming soon"}</span>
+              </span>
+              {d.file && <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#eef3fb] text-[#1c4cb0]">{busy === d.file ? <Loader2 size={15} className="animate-spin" /> : user ? <Download size={15} /> : <Lock size={14} />}</span>}
+            </>
+          );
+          const row = "flex h-full w-full items-center gap-3 rounded-xl border border-[#dfe6f2] bg-white px-3.5 py-3 text-left transition";
+          return (
+            <li key={d.file ?? d.title}>
+              {d.file ? (
+                <button type="button" onClick={() => download(d)} disabled={busy === d.file} aria-label={user ? `Download ${d.title}` : `Log in to download ${d.title}`} className={`${row} hover:border-[#1c4cb0]/40 hover:bg-[#f6f8fc]`}>{body}</button>
+              ) : (
+                <div className={`${row} opacity-60`}>{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

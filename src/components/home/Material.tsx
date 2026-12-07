@@ -42,7 +42,7 @@ export default async function Material() {
             <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#dfe6f2] bg-gradient-to-br from-white to-[#eef3fb] p-5 shadow-[0_24px_50px_-30px_rgba(12,37,86,0.45)] md:p-7">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#0c2556] text-gold shadow-lg"><BookOpen size={22} /></span>
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#0c2556] text-gold"><BookOpen size={22} /></span>
                   <div>
                     <p className="text-lg font-black text-[#0c2556]">Free library</p>
                     <p className="text-xs font-semibold text-[#6b7589]">Download and study offline</p>
