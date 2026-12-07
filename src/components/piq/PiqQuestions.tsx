@@ -35,6 +35,9 @@ export default function PiqQuestions() {
   const [ip, setIp] = useState<{ done: boolean; n: number } | null>(null);
   const [editIp, setEditIp] = useState(false);
   const [filter, setFilter] = useState("");
+  const [done, setDone] = useState<number[]>([]);
+  useEffect(() => { queueMicrotask(() => { try { setDone(JSON.parse(localStorage.getItem(`dir-${id}`) ?? "[]")); } catch { setDone([]); } }); }, [id]);
+  const toggleDone = (i: number) => setDone((cur) => { const next = cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i]; localStorage.setItem(`dir-${id}`, JSON.stringify(next)); return next; });
   const checkIp = useCallback(() => {
     if (user && !otherUid) loadMaster(user.uid).then((m) => setIp({ done: ipComplete(m.data), n: ipVisible(m.data).length })).catch(() => setIp({ done: false, n: 0 }));
   }, [user, otherUid]);
@@ -187,34 +190,76 @@ export default function PiqQuestions() {
       {g && (
         <>
           {/* Overview */}
-          <div className="grid gap-4 lg:grid-cols-3">
-            <div className={`${panel} p-5 lg:col-span-2`}>
-              <p className="text-xs font-black uppercase tracking-widest text-[#1c4cb0]">Your profile in short</p>
-              <p className="mt-2 text-sm leading-relaxed text-slate-700">{g.summary}</p>
-              {g.swot && (
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
-                  {swotCards.map(([k, label, c]) => (
-                    <div key={k} className={`rounded-xl border p-3 ${c}`}>
-                      <p className="text-[0.68rem] font-black uppercase tracking-wider">{label}</p>
-                      {g.swot![k].length ? <ul className="mt-1.5 space-y-1 text-xs leading-snug">{g.swot![k].map((x) => <li key={x}>• {x}</li>)}</ul> : <p className="mt-1.5 flex items-center gap-1 text-xs opacity-70"><Lock size={11} /> In full report</p>}
-                    </div>
-                  ))}
+          <div className="space-y-4">
+            {/* Summary */}
+            <div className={`${panel} relative overflow-hidden p-5 sm:p-6`}>
+              <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#1c4cb0] to-gold" />
+              <div className="flex items-start gap-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-[#1c4cb0]"><Sparkles size={20} /></span>
+                <div className="min-w-0">
+                  <p className="text-xs font-black uppercase tracking-widest text-[#1c4cb0]">Your profile in short</p>
+                  <p className="mt-1.5 text-[0.95rem] leading-relaxed text-slate-700">{g.summary}</p>
                 </div>
-              )}
+              </div>
             </div>
-            <div className="space-y-4">
+
+            {/* SWOT */}
+            {g.swot && Object.values(g.swot).some((v) => v.length) ? (
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {swotCards.map(([k, label, c]) => (
+                  <div key={k} className={`rounded-2xl border p-4 ${c}`}>
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-black uppercase tracking-wider">{label}</p>
+                      <span className="grid h-7 w-7 place-items-center rounded-lg bg-white/70 text-sm font-black">{label[0]}</span>
+                    </div>
+                    {g.swot![k].length ? <ul className="mt-3 space-y-1.5 text-sm leading-snug">{g.swot![k].map((x) => <li key={x} className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-current" />{x}</li>)}</ul> : <p className="mt-3 flex items-center gap-1.5 text-sm opacity-70"><Lock size={13} /> In the full report</p>}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              !otherUid && state!.remaining > 0 && <p className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-3 text-sm text-slate-500">Your SWOT analysis is in newer reports. Use <b>Generate again</b> to get it.</p>
+            )}
+
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              {/* Weak spots */}
               {g.weakSpots.length > 0 && (
-                <div className={`${panel} p-5`}>
-                  <p className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-amber-600"><AlertTriangle size={14} /> Fix or be ready to explain</p>
-                  <ul className="mt-2 space-y-2 text-sm text-slate-700">{g.weakSpots.map((w) => <li key={w} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />{w}</li>)}</ul>
-                  {locked && <p className="mt-2 text-xs text-slate-400">More in the full report.</p>}
+                <div className={`${panel} overflow-hidden`}>
+                  <div className="flex items-center justify-between border-b border-slate-100 bg-amber-50/60 px-5 py-3.5">
+                    <p className="flex items-center gap-2 text-sm font-black text-amber-800"><AlertTriangle size={16} /> Fix or be ready to explain</p>
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-800">{g.weakSpots.length}</span>
+                  </div>
+                  <ul className="divide-y divide-slate-100">
+                    {g.weakSpots.map((w, i) => (
+                      <li key={w} className="flex gap-3 px-5 py-3 text-sm text-slate-700">
+                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-100 text-[0.7rem] font-black text-amber-800">{i + 1}</span>
+                        <span className="pt-0.5 leading-snug">{w}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {locked && <p className="border-t border-slate-100 px-5 py-2.5 text-xs text-slate-400">More in the full report.</p>}
                 </div>
               )}
+
+              {/* Direction */}
               {g.direction.length > 0 && (
-                <div className={`${panel} p-5`}>
-                  <p className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#1c4cb0]"><Compass size={14} /> Your direction</p>
-                  <ol className="mt-2 space-y-2 text-sm text-slate-700">{g.direction.map((d, i) => <li key={d} className="flex gap-2"><b className="text-[#1c4cb0]">{i + 1}.</b>{d}</li>)}</ol>
-                  {locked && <p className="mt-2 text-xs text-slate-400">Full direction in the report.</p>}
+                <div className={`${panel} overflow-hidden`}>
+                  <div className="flex items-center justify-between border-b border-slate-100 bg-blue-50/60 px-5 py-3.5">
+                    <p className="flex items-center gap-2 text-sm font-black text-[#0c2556]"><Compass size={16} className="text-[#1c4cb0]" /> Your direction</p>
+                    <span className="text-xs font-bold text-slate-500">{done.filter((x) => x < g.direction.length).length} / {g.direction.length} done</span>
+                  </div>
+                  <ol className="relative px-5 py-4">
+                    <span className="absolute bottom-6 left-[1.95rem] top-6 w-px bg-slate-200" />
+                    {g.direction.map((d, i) => {
+                      const on = done.includes(i);
+                      return (
+                        <li key={d} className="relative flex gap-3 py-1.5">
+                          <button onClick={() => toggleDone(i)} aria-pressed={on} aria-label={`Mark step ${i + 1} done`} className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 text-[0.7rem] font-black transition ${on ? "border-emerald-600 bg-emerald-600 text-white" : "border-[#1c4cb0] bg-white text-[#1c4cb0] hover:bg-blue-50"}`}>{on ? <Check size={13} strokeWidth={3} /> : i + 1}</button>
+                          <span className={`pt-0.5 text-sm leading-snug ${on ? "text-slate-400 line-through" : "text-slate-700"}`}>{d}</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  {locked && <p className="border-t border-slate-100 px-5 py-2.5 text-xs text-slate-400">Full direction in the report.</p>}
                 </div>
               )}
             </div>
