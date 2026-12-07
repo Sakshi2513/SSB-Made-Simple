@@ -22,6 +22,7 @@ export default function PiqForm() {
   const [consent, setConsent] = useState(false);
   const [msg, setMsg] = useState("");
   const [dirty, setDirty] = useState(false);
+  const [done, setDone] = useState<{ pct: number; to: string } | null>(null);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -69,6 +70,10 @@ export default function PiqForm() {
       await saveMaster(user!.uid, { data: master, consent: true }, { name: user!.displayName ?? "", email: user!.email ?? "" });
       setDirty(false);
       setMsg("Saved.");
+      const pct = piqProgress(data!);
+      const to = pct === 100 ? `/profile/questions${attempt ? `?attempt=${attempt.id}` : ""}` : "/profile";
+      setDone({ pct, to });
+      setTimeout(() => router.push(to), 2500);
     } catch (e) {
       setMsg(`Could not save: ${e instanceof Error ? e.message : "unknown error"}`);
     }
@@ -185,6 +190,21 @@ export default function PiqForm() {
         <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); setDirty(true); }} className="mt-1" />
         <span>I agree that SSB Made Simple may store these details, and that the SSB Made Simple mentor (admin) may view my PIQ, SSB entries and notes to guide me. See the <Link href="/privacy-policy" className="font-bold text-[#1c4cb0] underline">privacy policy</Link>.</span>
       </label>
+
+      {done && (
+        <div role="status" className="fixed inset-0 z-50 grid place-items-center bg-[#0c2556]/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
+            <CheckCircle2 size={44} className="mx-auto text-emerald-600" />
+            <p className="mt-3 text-lg font-black text-[#0c2556]">PIQ saved</p>
+            <p className="mt-1 text-sm font-semibold text-slate-600">{done.pct}% complete</p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#1c4cb0]" style={{ width: `${done.pct}%` }} /></div>
+            <p className="mt-4 text-sm text-slate-600">{done.pct === 100 ? "Taking you to your AI interview questions..." : "Taking you back to your profile..."}</p>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-amber-100"><div className="h-full animate-[piqgo_2.5s_linear_forwards] rounded-full bg-amber-400" /></div>
+            <button onClick={() => router.push(done.to)} className={`${goldBtn} mt-4 w-full justify-center`}>Continue now</button>
+          </div>
+          <style>{"@keyframes piqgo{from{width:0}to{width:100%}}"}</style>
+        </div>
+      )}
 
       <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe6f2] bg-white/95 p-3 shadow-lg md:bottom-4 md:pr-20">
         <p role="status" className="text-sm font-bold text-[#0c2556]">{msg || (dirty ? "You have unsaved changes." : "")}</p>
