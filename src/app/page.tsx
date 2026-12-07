@@ -6,6 +6,7 @@ import Why from "@/components/home/Why";
 import Material from "@/components/home/Material";
 import BookSection from "@/components/home/BookSection";
 import BlogSection from "@/components/home/BlogSection";
+import AiPromo from "@/components/AiPromo";
 import FinalCta from "@/components/home/FinalCta";
 
 export default function Home() {
@@ -17,6 +18,7 @@ export default function Home() {
       <Services />
       <Why />
       <Material />
+      <section className="container-x pb-6"><AiPromo wide /></section>
       <BookSection />
       <BlogSection />
       <FinalCta />

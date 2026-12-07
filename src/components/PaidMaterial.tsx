@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, Download, Quote, Sparkles, Star } from "lucide-react";
 import BuyButton from "@/components/BuyButton";
+import AiPromo from "@/components/AiPromo";
 import { PreviewButton } from "@/components/home/BookPreview";
 import { planMrp } from "@/config/site";
 import { books, BUNDLE_ID, UPDATED } from "@/content/books";
@@ -128,13 +129,15 @@ export default async function PaidMaterial() {
             </div>
           </div>
           <ul className="relative mt-4 grid gap-x-4 gap-y-1.5 border-t border-white/15 pt-4 sm:grid-cols-2">
-            {["OIR, TAT, WAT, SRT, SDT sets", "GTO guides and lecturettes", "Interview questions", "All three service guides", "PPDT tests", "Day-by-day plan"].map((x) => (
+            {["OIR, TAT, WAT, SRT, SDT sets", "GTO guides and lecturettes", "Interview questions", "All three service guides", "PPDT tests", "Day-by-day plan", "AI questions from your PIQ"].map((x) => (
               <li key={x} className="flex items-center gap-2 text-[0.82rem] font-semibold text-white/90"><Check size={14} strokeWidth={3.2} className="shrink-0 text-gold" />{x}</li>
             ))}
           </ul>
           <BuyButton productId={plan.id} label="Enroll now" price={plan.price} className="btn-gold btn-shine relative mt-4 w-full !py-2.5 !text-sm" />
           <p className="relative mt-2 text-center text-[0.68rem] text-white/60">{packTotal > plan.price ? `The four packs alone cost ₹${packTotal.toLocaleString("en-IN")} · ` : ""}Secure payment by Razorpay</p>
         </div>
+
+        <div className="mt-6"><AiPromo /></div>
 
         <p className="mb-3 mt-6 text-xs font-extrabold uppercase tracking-wider text-[#4d5b76]">Or buy one topic pack</p>
         <ul className="grid gap-3 sm:grid-cols-2">
