@@ -53,18 +53,18 @@ export async function POST(req: Request) {
 
   const a = attempt.data()!;
   const m = (master.data()?.data as Record<string, string>) ?? {};
-  // Interview profile answers always come from the master copy, the PIQ from the entry's copy.
+  // Loophole answers always come from the master copy, the PIQ from the entry's copy.
   const data = { ...m, ...((a.data as Record<string, string>) ?? {}), ...Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith("ip_"))) };
   const filled = Object.values(data).filter((v) => String(v).trim()).length;
   if (filled < 8) return nope("Fill more of your PIQ first (name, family, education and hobbies at least).", 400);
 
-  if (!ipComplete(data)) return nope("Answer your interview profile questions first.", 400);
+  if (!ipComplete(data)) return nope("Complete the quick loophole check first.", 400);
 
   let guide: Guide;
   try {
     guide = await generateGuide(`${piqText(data, a)}
 
-[Interview profile: the candidate's own answers]
+[Loophole check: the candidate's own answers]
 ${ipText(data)}`);
   } catch (e) {
     const busy = e instanceof Error && e.message === "BUSY";

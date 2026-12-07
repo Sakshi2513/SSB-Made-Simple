@@ -118,7 +118,7 @@ export default function PiqPrint() {
         ))}
         {ipVisible(data).some((q) => data[q.k]) && (
           <section className="mt-4 break-before-page">
-            <h2 className="font-bold">Interview profile (candidate&apos;s own answers, not part of the official PIQ)</h2>
+            <h2 className="font-bold">Loophole check (candidate&apos;s own answers, not part of the official PIQ)</h2>
             {ipVisible(data).filter((q) => data[q.k]).map((q) => (
               <p key={q.k} className="mt-1 flex gap-2"><span>{q.q}:</span><span className="flex-1 border-b border-dotted border-black font-bold">{data[q.k]}</span></p>
             ))}

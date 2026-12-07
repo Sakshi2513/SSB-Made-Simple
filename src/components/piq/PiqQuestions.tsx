@@ -156,7 +156,7 @@ export default function PiqQuestions() {
                 {ip && (!ip.done || editIp) && <IpWizard onDone={() => { setEditIp(false); checkIp(); }} />}
                 {ip?.done && !editIp && (
                   <p className="flex flex-wrap items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">
-                    <Check size={15} /> Interview profile done ({ip.n} answers).
+                    <Check size={15} /> Loophole check done ({ip.n} answers).
                     <button onClick={() => setEditIp(true)} className="font-bold text-[#1c4cb0] underline">Edit answers</button>
                   </p>
                 )}

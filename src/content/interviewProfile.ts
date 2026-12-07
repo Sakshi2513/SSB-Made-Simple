@@ -1,4 +1,4 @@
-// Quick interview profile asked after the PIQ. Follow-ups appear only when an earlier answer makes them relevant,
+// Quick loophole check asked after the PIQ. Follow-ups appear only when an earlier answer makes them relevant,
 // so each student answers a different number of questions. Answers are stored in the PIQ data under "ip_" keys.
 export type IpQuestion = { k: string; group: string; q: string; hint?: string; options?: string[]; show?: (a: Record<string, string>) => boolean };
 
@@ -6,54 +6,39 @@ const yn = ["Yes", "No"];
 const is = (k: string, ...v: string[]) => (a: Record<string, string>) => v.includes(a[k]);
 const isnt = (k: string, ...v: string[]) => (a: Record<string, string>) => Boolean(a[k]) && !v.includes(a[k]);
 
-const list: Omit<IpQuestion, "k">[] = [
-  // Now
-  { group: "You now", q: "What are you doing at present?", options: ["Studying", "Working", "Only preparing", "Other"] },
-  { group: "You now", q: "Where do you work and what is your role?", show: is("ip_1", "Working") },
-  { group: "You now", q: "Your stream of study", options: ["Science (PCM)", "Science (PCB)", "Engineering", "Commerce", "Arts / Humanities", "Other"] },
-  { group: "You now", q: "Favourite subject, and why?", hint: "One line is enough." },
-  { group: "You now", q: "Subject you liked least, and why?" },
-  { group: "You now", q: "Favourite teacher and what you learnt from them" },
-  // Gaps and bottlenecks
-  { group: "Gaps and setbacks", q: "Any gap year, drop or break in studies?", options: yn },
-  { group: "Gaps and setbacks", q: "What did you do in the gap, and why did it happen?", show: is("ip_7", "Yes") },
-  { group: "Gaps and setbacks", q: "Any backlog, failed subject or big fall in marks?", options: yn },
-  { group: "Gaps and setbacks", q: "Which one, and what happened?", show: is("ip_9", "Yes") },
-  { group: "Gaps and setbacks", q: "Your biggest failure so far" },
-  { group: "Gaps and setbacks", q: "Your biggest achievement so far" },
-  // Choices
-  { group: "Your choice", q: "Why this service and not the other two?", hint: "Army, Navy or Air Force: your real reason." },
-  { group: "Your choice", q: "Would you join the other two services if offered?", options: ["Yes", "No", "Depends"] },
-  { group: "Your choice", q: "Are you preparing for or have you written any other exams?", options: yn },
-  { group: "Your choice", q: "Which exams (for example UPSC, SSC, state police, CAPF, GATE, jobs)?", show: is("ip_15", "Yes") },
-  { group: "Your choice", q: "What will you do if you are not recommended this time?", hint: "Your honest backup plan." },
-  { group: "Your choice", q: "Why should the board recommend you?" },
-  { group: "Your choice", q: "SSB attempts before this one", options: ["None", "1", "2", "3 or more"] },
-  { group: "Your choice", q: "What do you think went wrong last time, and what have you changed?", show: isnt("ip_19", "None") },
-  // Family
-  { group: "Family", q: "Anyone in your family or relatives in the forces?", options: yn },
-  { group: "Family", q: "Who, which service and rank?", show: is("ip_21", "Yes") },
-  { group: "Family", q: "Does your family support your decision to join?", options: ["Fully", "Partly", "No"] },
-  { group: "Family", q: "What are their concerns, and how are you handling them?", show: is("ip_23", "Partly", "No") },
-  { group: "Family", q: "Are you the only son / only earning hope of the family?", options: yn },
-  // Friends and relationships
-  { group: "Friends", q: "Name your best friend and what they do" },
-  { group: "Friends", q: "Three words your friends would use for you" },
-  { group: "Friends", q: "Have you had a serious fight or fall-out with a friend?", options: yn },
-  { group: "Friends", q: "What happened and how did it end?", show: is("ip_28", "Yes") },
-  { group: "Friends", q: "Are you in a relationship?", options: ["Yes", "No", "Prefer not to say"] },
-  { group: "Friends", q: "Does your partner know and support your decision to join?", options: ["Yes", "No", "Not discussed"], show: is("ip_30", "Yes") },
-  // Habits and fitness
-  { group: "Habits", q: "Do you smoke or drink?", options: ["Never", "Occasionally", "Regularly"] },
-  { group: "Habits", q: "Newspaper or news reading", options: ["Daily", "Sometimes", "Rarely"] },
-  { group: "Habits", q: "Which newspaper or source?", show: is("ip_33", "Daily", "Sometimes") },
-  { group: "Habits", q: "Time on social media per day", options: ["Under 1 hour", "1-3 hours", "More than 3 hours"] },
-  { group: "Habits", q: "Can you run 2.4 km in under 10 minutes?", options: ["Yes", "No", "Not sure"] },
-  { group: "Habits", q: "Can you swim?", options: yn },
-  { group: "Habits", q: "Someone you admire (role model), and why" },
+// Only the weak points (loopholes) an IO looks for. Normal topics such as friends, teachers and subjects
+// are left to the AI, which asks them from the PIQ itself.
+const list: IpQuestion[] = [
+  { k: "ip_now", group: "You now", q: "What are you doing at present?", options: ["Studying", "Working", "Only preparing", "Other"] },
+  { k: "ip_job", group: "You now", q: "Where do you work, and since when?", show: is("ip_now", "Working") },
+  { k: "ip_stream", group: "You now", q: "Your stream of study", options: ["Science (PCM)", "Science (PCB)", "Engineering", "Commerce", "Arts / Humanities", "Other"] },
+  { k: "ip_gap", group: "Studies", q: "Any gap year, drop or break in studies?", options: yn },
+  { k: "ip_gapWhy", group: "Studies", q: "When, and why?", show: is("ip_gap", "Yes") },
+  { k: "ip_backlog", group: "Studies", q: "Any backlog, failed subject or big fall in marks?", options: yn },
+  { k: "ip_backlogWhat", group: "Studies", q: "Which one, and is it cleared?", show: is("ip_backlog", "Yes") },
+  { k: "ip_switch", group: "Studies", q: "Did you change stream, course or college midway?", options: yn },
+  { k: "ip_exams", group: "Choices", q: "Are you preparing for or have you written other exams?", options: yn },
+  { k: "ip_examsWhich", group: "Choices", q: "Which ones?", hint: "For example UPSC, SSC, state police, CAPF, GATE, NEET.", show: is("ip_exams", "Yes") },
+  { k: "ip_backup", group: "Choices", q: "Your backup plan if not recommended", options: ["Another govt exam / job", "Private job", "Family business / farming", "Higher studies", "No backup, only forces"] },
+  { k: "ip_otherSvc", group: "Choices", q: "Would you join the other two services if offered?", options: ["Yes", "No", "Depends"] },
+  { k: "ip_attempts", group: "Choices", q: "SSB attempts before this one", options: ["None", "1", "2", "3 or more"] },
+  { k: "ip_lastResult", group: "Choices", q: "Result of your last attempt", options: ["Screened out", "Conference out", "Recommended, medically out", "Recommended, not in merit"], show: isnt("ip_attempts", "None") },
+  { k: "ip_family", group: "Family", q: "Does your family support your decision to join?", options: ["Fully", "Partly", "No"] },
+  { k: "ip_onlySon", group: "Family", q: "Are you the only son / only earning hope of the family?", options: yn },
+  { k: "ip_rel", group: "Personal", q: "Are you in a relationship?", options: ["Yes", "No", "Prefer not to say"] },
+  { k: "ip_relSupport", group: "Personal", q: "Does your partner know and support your decision?", options: ["Yes", "No", "Not discussed"], show: is("ip_rel", "Yes") },
+  { k: "ip_habits", group: "Personal", q: "Do you smoke or drink?", options: ["Never", "Occasionally", "Regularly"] },
+  { k: "ip_social", group: "Personal", q: "Time on social media per day", options: ["Under 1 hour", "1-3 hours", "More than 3 hours"] },
+  { k: "ip_news", group: "Personal", q: "How often do you read the news?", options: ["Daily", "Sometimes", "Rarely"] },
+  { k: "ip_quit", group: "Personal", q: "Did you leave any team, club, NCC or course midway?", options: yn },
+  { k: "ip_discipline", group: "Personal", q: "Any disciplinary action, suspension or police case ever?", options: yn },
+  { k: "ip_disciplineWhat", group: "Personal", q: "What happened, briefly?", show: is("ip_discipline", "Yes") },
+  { k: "ip_run", group: "Fitness", q: "Can you run 2.4 km in under 10 minutes?", options: ["Yes", "No", "Not sure"] },
+  { k: "ip_swim", group: "Fitness", q: "Can you swim?", options: yn },
+  { k: "ip_medical", group: "Fitness", q: "Any medical issue or past medical rejection?", options: yn },
 ];
 
-export const ipQuestions: IpQuestion[] = list.map((x, i) => ({ ...x, k: `ip_${i + 1}` }));
+export const ipQuestions = list;
 export const ipVisible = (a: Record<string, string>) => ipQuestions.filter((q) => !q.show || q.show(a));
 export const ipComplete = (a: Record<string, string>) => ipVisible(a).every((q) => a[q.k]?.trim());
 export const ipText = (a: Record<string, string>) =>

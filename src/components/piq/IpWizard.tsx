@@ -54,8 +54,8 @@ export default function IpWizard({ onDone, start = 0 }: { onDone: () => void; st
   return (
     <div className={`${panel} overflow-hidden`}>
       <div className="bg-gradient-to-r from-[#0c2556] to-[#1c4cb0] px-5 py-4 text-white">
-        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold"><MessageCircleQuestion size={15} /> Step 2 · Your interview profile</p>
-        <p className="mt-1 text-sm text-white/85">Quick, honest answers about the places where an IO usually grills candidates. Your questions are built from these and your PIQ.</p>
+        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold"><MessageCircleQuestion size={15} /> Step 2 · Quick loophole check</p>
+        <p className="mt-1 text-sm text-white/85">Mostly taps, about 2 minutes. These are the weak points an IO looks for. We use them to prepare you for the toughest questions.</p>
         <div className="mt-3 flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-gold transition-all" style={{ width: `${pct}%` }} /></div>
           <span className="text-xs font-bold">{i + 1} / {qs.length}</span>
