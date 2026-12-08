@@ -1,3 +1,4 @@
+import { bumpCoupon } from "@/lib/coupons";
 import "server-only";
 import crypto from "node:crypto";
 import { Timestamp } from "firebase-admin/firestore";
@@ -121,6 +122,7 @@ export async function settlePayment(orderId: string, razorpayPaymentId: string) 
   if (!product) return { ok: false as const, reason: "unknown-product" };
   await grantAccess(String(p.uid), product, razorpayPaymentId);
   await ref.set({ status: "paid", paymentId: razorpayPaymentId, paidAt: Timestamp.now() }, { merge: true });
+  if (p.coupon) await bumpCoupon(String(p.coupon));
   return { ok: true as const, already: false };
 }
 

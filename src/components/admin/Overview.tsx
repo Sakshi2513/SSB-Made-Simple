@@ -6,6 +6,7 @@ import { Bell, BookOpen, ClipboardCheck, Download, FileText, HelpCircle, Users }
 import { db } from "@/lib/firebase";
 import { Panel, useCollection } from "./ui";
 import { useResults } from "./ResultsAdmin";
+import { NeedsAttention } from "./Extras";
 
 type Go = (id: string) => void;
 
@@ -40,6 +41,7 @@ export default function Overview({ go }: { go: Go }) {
 
   return (
     <div className="space-y-6">
+      <NeedsAttention go={go} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
         {stats.map(({ col, label, Icon, c, go: to }) => (
           <button key={col} onClick={() => go(to)} className="group rounded-2xl border border-[#dfe6f2] bg-white p-4 text-left shadow-[0_14px_30px_-24px_rgba(12,37,86,0.6)] transition hover:-translate-y-1 hover:border-gold">

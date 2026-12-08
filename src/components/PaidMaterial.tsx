@@ -6,8 +6,7 @@ import { PreviewButton } from "@/components/home/BookPreview";
 import { planMrp } from "@/config/site";
 import { books, BUNDLE_ID, UPDATED } from "@/content/books";
 import { packFor, packTopics, PLAN_ID, topicLabels, topTopic } from "@/content/materialAccess";
-import { testimonials } from "@/content/home";
-import { getProducts } from "@/lib/content";
+import { getProducts, getTestimonials } from "@/lib/content";
 import { getDriveTree } from "@/lib/drive";
 
 const tone: Record<string, string> = { OIR: "#3b9cff", PPDT: "#8a63d2", TAT: "#ff8f1f", WAT: "#2f6b3a", SRT: "#d9534f", SDT: "#0f8f8f", GTO: "#4a7a2e", Interview: "#0c2556", GS: "#b8860b" };
@@ -198,7 +197,7 @@ export default async function PaidMaterial() {
           <p className="flex items-center gap-1 text-[#e0a800]" aria-label="5 out of 5 stars">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={17} fill="currentColor" />)}</p>
         </div>
         <ul className="mt-5 grid gap-4">
-          {testimonials.slice(0, 3).map((t) => (
+          {(await getTestimonials()).slice(0, 3).map((t) => (
             <li key={t.name} className={`${card} flex flex-col p-5`}>
               <Quote size={22} className="text-gold" />
               <p className="mt-2 line-clamp-5 flex-1 text-sm leading-relaxed text-[#33415c]">{t.text}</p>

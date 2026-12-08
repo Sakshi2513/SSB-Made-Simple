@@ -1,6 +1,7 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { adminAuth, adminConfigured, adminDb } from "@/lib/firebaseAdmin";
 import { getBuiltinProduct } from "@/content/products";
+import { couponFor } from "@/lib/coupons";
 import { loadProduct, razorpayConfigured } from "@/lib/payments";
 
 // Identify the logged-in user without the admin SDK (used only for Razorpay TEST keys, before the server key is added).
@@ -49,11 +50,21 @@ export async function POST(req: Request) {
     return Response.json({ error: "Your session expired. Please log in again." }, { status: 401 });
   }
 
-  const { productId } = (await req.json().catch(() => ({}))) as { productId?: string };
+  const { productId, coupon } = (await req.json().catch(() => ({}))) as { productId?: string; coupon?: string };
   const product = productId ? (full ? await loadProduct(productId) : getBuiltinProduct(productId) ?? null) : null;
   if (!product || !product.active) return Response.json({ error: "This product is not available." }, { status: 404 });
 
-  const amount = Math.round(product.price * 100); // paise
+  // Coupons are checked here on the server, so the browser can never set its own price.
+  let price = product.price;
+  let code = "";
+  if (coupon?.trim()) {
+    if (!full) return Response.json({ error: "Coupons are not available yet." }, { status: 400 });
+    const c = await couponFor(coupon, product.id);
+    if ("error" in c) return Response.json({ error: c.error }, { status: 400 });
+    price = Math.max(1, Math.round(product.price * (100 - c.pct)) / 100);
+    code = c.code;
+  }
+  const amount = Math.round(price * 100); // paise
   const auth = Buffer.from(`${keyId}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
   const res = await fetch("https://api.razorpay.com/v1/orders", {
     method: "POST",
@@ -73,12 +84,13 @@ export async function POST(req: Request) {
       email,
       productId: product.id,
       productName: product.name,
-      amount: product.price,
+      amount: price,
+      ...(code ? { coupon: code, listPrice: product.price } : {}),
       currency: "INR",
       status: "created",
       createdAt: Timestamp.now(),
     });
   }
 
-  return Response.json({ orderId: order.id, amount, currency: "INR", keyId, name: product.name });
+  return Response.json({ orderId: order.id, amount, currency: "INR", keyId, name: product.name, price });
 }

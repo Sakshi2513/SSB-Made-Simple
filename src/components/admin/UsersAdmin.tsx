@@ -1,11 +1,12 @@
 "use client";
 
+import { exportStudents } from "./Extras";
 import { useMemo, useState } from "react";
 import { deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { Search, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
-import { Panel, Status, errMsg, inputCls, useCollection } from "./ui";
+import { ghostBtn, Panel, Status, errMsg, inputCls, useCollection } from "./ui";
 
 const when = (v: unknown) => {
   const ms = (v as { toMillis?: () => number } | undefined)?.toMillis?.();
@@ -15,6 +16,7 @@ const when = (v: unknown) => {
 export default function UsersAdmin() {
   const { user } = useAuth();
   const { rows, error } = useCollection("users");
+  const piq = useCollection("piq");
   const [q, setQ] = useState("");
   const [msg, setMsg] = useState("");
 
@@ -37,7 +39,7 @@ export default function UsersAdmin() {
   }
 
   return (
-    <Panel title={`Users (${rows?.length ?? 0})`}>
+    <Panel title={`Users (${rows?.length ?? 0})`} action={<button onClick={() => exportStudents(rows ?? [], piq.rows ?? [])} className={ghostBtn}>Export CSV</button>}>
       <div className="relative mb-4 max-w-md">
         <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6b7589]" />
         <input className={`${inputCls} !pl-10`} placeholder="Search name, email or exam" value={q} onChange={(e) => setQ(e.target.value)} />

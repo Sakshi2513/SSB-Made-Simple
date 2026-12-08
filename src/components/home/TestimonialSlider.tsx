@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
-import { testimonials } from "@/content/home";
+import type { testimonials as T } from "@/content/home";
 
-export default function TestimonialSlider() {
+export default function TestimonialSlider({ testimonials }: { testimonials: typeof T }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const n = testimonials.length;

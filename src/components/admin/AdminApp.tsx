@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, BookOpen, ClipboardCheck, CreditCard, Crown, HeartPulse, Package, Flag, Download, ExternalLink, FileText, HelpCircle, LayoutDashboard, Settings, ShieldCheck, Users } from "lucide-react";
+import { BarChart3, History, KeyRound, Quote, Sparkles, TicketPercent, Bell, BookOpen, ChevronRight, ClipboardCheck, CreditCard, Crown, HeartPulse, Menu, Package, Flag, Download, ExternalLink, FileText, HelpCircle, LayoutDashboard, Search, Settings, ShieldCheck, Users, X } from "lucide-react";
+import { useCollection } from "./ui";
 import { useAuth } from "@/context/AuthContext";
 import Overview from "./Overview";
 import ArticleAdmin from "./ArticleAdmin";
@@ -18,47 +19,73 @@ import PaymentsAdmin from "./PaymentsAdmin";
 import ReportsAdmin from "./ReportsAdmin";
 import HealthAdmin from "./HealthAdmin";
 import PiqAdmin from "./PiqAdmin";
+import { AccessManager, ActivityLog, AiMonitor, Coupons, Revenue, TestimonialsAdmin } from "./Extras";
 
+// Grouped by what the admin is doing: students first, then money, then content.
 const groups = [
-  { name: "Overview", items: [{ id: "overview", label: "Dashboard", Icon: LayoutDashboard }] },
+  { name: "Home", items: [{ id: "overview", label: "Dashboard", Icon: LayoutDashboard, hint: "Stats and latest activity" }] },
   {
-    name: "Content",
+    name: "Students",
     items: [
-      { id: "posts", label: "Blog posts", Icon: FileText },
-      { id: "materials", label: "Study guides", Icon: BookOpen },
-      { id: "downloads", label: "Downloads", Icon: Download },
-      { id: "questions", label: "Test questions", Icon: HelpCircle },
-      { id: "health", label: "Content health", Icon: HeartPulse },
-      { id: "reports", label: "Error reports", Icon: Flag },
+      { id: "users", label: "Users", Icon: Users, hint: "Accounts, roles, access" },
+      { id: "piq", label: "Student PIQs", Icon: FileText, hint: "PIQs, entries, AI questions" },
+      { id: "results", label: "Test results", Icon: ClipboardCheck, hint: "Practice test attempts" },
+      { id: "ai", label: "AI questions", Icon: Sparkles, hint: "Who generated, tries left" },
+      { id: "access", label: "Grant access", Icon: KeyRound, hint: "Give or remove a product" },
     ],
   },
   {
     name: "Sales",
     items: [
-      { id: "products", label: "Products & prices", Icon: Package },
-      { id: "premium", label: "Premium content", Icon: Crown },
-      { id: "payments", label: "Payments", Icon: CreditCard },
+      { id: "payments", label: "Payments", Icon: CreditCard, hint: "Orders and receipts" },
+      { id: "products", label: "Products & prices", Icon: Package, hint: "Plans, packs, prices" },
+      { id: "revenue", label: "Revenue", Icon: BarChart3, hint: "Monthly sales, CSV export" },
+      { id: "coupons", label: "Coupons", Icon: TicketPercent, hint: "Discount codes" },
+      { id: "premium", label: "Premium content", Icon: Crown, hint: "Paid files and access" },
     ],
   },
   {
-    name: "Engage",
-    items: [{ id: "notices", label: "Notifications", Icon: Bell }],
-  },
-  {
-    name: "People",
+    name: "Content",
     items: [
-      { id: "users", label: "Users", Icon: Users },
-      { id: "results", label: "Test results", Icon: ClipboardCheck },
-      { id: "piq", label: "Student PIQs", Icon: FileText },
+      { id: "posts", label: "Blog posts", Icon: FileText, hint: "Write and publish posts" },
+      { id: "materials", label: "Study guides", Icon: BookOpen, hint: "Free guides" },
+      { id: "downloads", label: "Downloads", Icon: Download, hint: "Free PDFs and slides" },
+      { id: "questions", label: "Test questions", Icon: HelpCircle, hint: "OIR and practice tests" },
+      { id: "notices", label: "Notifications", Icon: Bell, hint: "Send notices to students" },
+      { id: "testimonials", label: "Testimonials", Icon: Quote, hint: "Student reviews on the site" },
     ],
   },
-  { name: "Site", items: [{ id: "settings", label: "Settings", Icon: Settings }] },
+  {
+    name: "Quality",
+    items: [
+      { id: "reports", label: "Error reports", Icon: Flag, hint: "Mistakes flagged by students" },
+      { id: "health", label: "Content health", Icon: HeartPulse, hint: "Broken links and gaps" },
+    ],
+  },
+  { name: "Site", items: [{ id: "settings", label: "Settings", Icon: Settings, hint: "Banner, contacts, site options" }, { id: "log", label: "Activity log", Icon: History, hint: "Who changed what" }] },
 ];
 const all = groups.flatMap((g) => g.items);
 
 export default function AdminApp() {
   const { user, role, loading, configured } = useAuth();
   const [tab, setTab] = useState("overview");
+  const [menu, setMenu] = useState(false);
+  const [find, setFind] = useState<string | null>(null);
+  const findRef = useRef<HTMLInputElement>(null);
+  const reports = useCollection(role === "admin" ? "reports" : "__none");
+  const openReports = (reports.rows ?? []).filter((r) => r.status !== "done").length;
+  const badge: Record<string, number> = { reports: openReports };
+  const matches = useMemo(() => (find === null ? [] : all.filter((i) => `${i.label} ${i.hint}`.toLowerCase().includes(find.toLowerCase()))), [find]);
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setFind(""); }
+      if (e.key === "Escape") { setFind(null); setMenu(false); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
+  useEffect(() => { if (find !== null) findRef.current?.focus(); }, [find]);
 
   useEffect(() => {
     const sync = () => {
@@ -71,6 +98,8 @@ export default function AdminApp() {
   }, []);
   const go = (id: string) => {
     setTab(id);
+    setMenu(false);
+    setFind(null);
     history.replaceState(null, "", `#${id}`);
     window.scrollTo({ top: 0 });
   };
@@ -100,39 +129,56 @@ export default function AdminApp() {
     );
 
   const current = all.find((i) => i.id === tab) ?? all[0];
+  const group = groups.find((g) => g.items.some((i) => i.id === current.id))!;
 
-  return (
-    <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
-      {/* sidebar (desktop) / scrolling tabs (mobile) */}
-      <aside className="lg:sticky lg:top-24 lg:self-start">
-        <nav aria-label="Admin sections" className="hidden rounded-3xl bg-gradient-to-b from-[#0c2556] to-[#08142e] p-3 text-white shadow-[0_24px_50px_-28px_rgba(12,37,86,0.9)] lg:block">
-          {groups.map((g) => (
-            <div key={g.name} className="mb-2">
-              <p className="px-3 pb-1 pt-2 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-white/45">{g.name}</p>
-              {g.items.map(({ id, label, Icon }) => (
-                <button key={id} onClick={() => go(id)} aria-current={tab === id} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition ${tab === id ? "bg-gold text-[#0c2556] shadow-lg" : "text-white/80 hover:bg-white/10"}`}>
-                  <Icon size={17} /> {label}
-                </button>
-              ))}
-            </div>
-          ))}
-          <Link href="/" target="_blank" className="mt-1 flex items-center gap-2 border-t border-white/10 px-3 pt-3 text-xs font-bold text-white/60 hover:text-gold">
-            <ExternalLink size={14} /> View live site
-          </Link>
-        </nav>
-        <div className="flex gap-2 overflow-x-auto rounded-2xl border border-[#dfe6f2] bg-white p-1.5 lg:hidden">
-          {all.map(({ id, label, Icon }) => (
-            <button key={id} onClick={() => go(id)} aria-current={tab === id} className={`flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-bold ${tab === id ? "bg-[#0c2556] text-white" : "text-[#4d5b76]"}`}>
-              <Icon size={15} /> {label}
+  const nav = (
+    <nav aria-label="Admin sections" className="space-y-4">
+      {groups.map((g) => (
+        <div key={g.name}>
+          <p className="px-3 pb-1.5 text-[0.65rem] font-black uppercase tracking-[0.18em] text-slate-400">{g.name}</p>
+          {g.items.map(({ id, label, Icon }) => (
+            <button key={id} onClick={() => go(id)} aria-current={tab === id} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition ${tab === id ? "bg-[#0c2556] text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+              <Icon size={16} className={tab === id ? "text-gold" : "text-slate-400"} /> <span className="flex-1 text-left">{label}</span>
+              {badge[id] ? <span className="rounded-full bg-red-500 px-1.5 text-[0.65rem] font-black text-white">{badge[id]}</span> : null}
             </button>
           ))}
         </div>
-      </aside>
+      ))}
+    </nav>
+  );
 
-      <div className="min-w-0">
-        <h2 className="mb-5 flex items-center gap-3 text-2xl font-black text-[#0c2556]">
-          <current.Icon size={24} className="text-[#1c4cb0]" /> {current.label}
-        </h2>
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {/* Top bar */}
+      <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
+        <button onClick={() => setMenu(true)} aria-label="Open menu" className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 lg:hidden"><Menu size={18} /></button>
+        <div className="flex min-w-0 items-center gap-1.5 text-sm">
+          <span className="hidden font-bold text-slate-400 sm:inline">Admin</span>
+          <ChevronRight size={14} className="hidden text-slate-300 sm:inline" />
+          <span className="hidden font-semibold text-slate-400 sm:inline">{group.name}</span>
+          <ChevronRight size={14} className="hidden text-slate-300 sm:inline" />
+          <span className="truncate font-black text-[#0c2556]">{current.label}</span>
+        </div>
+        <button onClick={() => setFind("")} className="ml-auto flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-500 hover:border-slate-300 sm:w-64">
+          <Search size={15} /> <span className="hidden flex-1 text-left sm:inline">Jump to...</span>
+          <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 text-[0.65rem] font-bold text-slate-400 sm:inline">Ctrl K</kbd>
+        </button>
+        <Link href="/" target="_blank" className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold text-[#1c4cb0] hover:bg-blue-50 md:flex"><ExternalLink size={14} /> Live site</Link>
+      </div>
+
+      <div className="grid lg:grid-cols-[15rem_1fr]">
+        <aside className="hidden border-r border-slate-200 bg-slate-50/60 p-3 lg:block">
+          <div className="sticky top-24">{nav}</div>
+        </aside>
+
+        <main className="min-w-0 bg-[#f6f8fc] p-4 sm:p-6">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-[#1c4cb0] ring-1 ring-slate-200"><current.Icon size={20} /></span>
+            <div>
+              <h2 className="text-xl font-black text-[#0c2556]">{current.label}</h2>
+              <p className="text-xs text-slate-500">{current.hint}</p>
+            </div>
+          </div>
         {tab === "overview" && <Overview go={go} />}
         {tab === "posts" && <ArticleAdmin kind="posts" />}
         {tab === "materials" && <ArticleAdmin kind="materials" />}
@@ -148,7 +194,45 @@ export default function AdminApp() {
         {tab === "premium" && <PremiumAdmin />}
         {tab === "payments" && <PaymentsAdmin />}
         {tab === "settings" && <SettingsAdmin />}
+        {tab === "ai" && <AiMonitor />}
+        {tab === "access" && <AccessManager />}
+        {tab === "revenue" && <Revenue />}
+        {tab === "coupons" && <Coupons />}
+        {tab === "testimonials" && <TestimonialsAdmin />}
+        {tab === "log" && <ActivityLog />}
+        </main>
       </div>
+
+      {/* Mobile menu */}
+      {menu && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button aria-label="Close menu" onClick={() => setMenu(false)} className="absolute inset-0 bg-slate-900/40" />
+          <div className="absolute inset-y-0 left-0 w-72 overflow-y-auto bg-white p-4 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between"><p className="font-black text-[#0c2556]">Admin</p><button onClick={() => setMenu(false)} aria-label="Close"><X size={20} /></button></div>
+            {nav}
+          </div>
+        </div>
+      )}
+
+      {/* Jump to (Ctrl K) */}
+      {find !== null && (
+        <div className="fixed inset-0 z-50 grid place-items-start justify-center bg-slate-900/40 p-4 pt-[12vh]" onClick={() => setFind(null)}>
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-2 border-b border-slate-200 px-4"><Search size={16} className="text-slate-400" />
+              <input ref={findRef} value={find} onChange={(e) => setFind(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) go(matches[0].id); }} placeholder="Jump to a section..." className="w-full py-3.5 text-sm outline-none" />
+            </div>
+            <ul className="max-h-80 overflow-y-auto p-2">
+              {matches.map(({ id, label, hint, Icon }) => (
+                <li key={id}><button onClick={() => go(id)} className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-slate-100">
+                  <Icon size={16} className="text-[#1c4cb0]" /><span className="flex-1"><span className="block text-sm font-bold text-slate-900">{label}</span><span className="text-xs text-slate-500">{hint}</span></span>
+                  {badge[id] ? <span className="rounded-full bg-red-500 px-1.5 text-[0.65rem] font-black text-white">{badge[id]}</span> : null}
+                </button></li>
+              ))}
+              {matches.length === 0 && <li className="px-3 py-6 text-center text-sm text-slate-500">No section found.</li>}
+            </ul>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

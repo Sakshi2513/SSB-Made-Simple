@@ -3,7 +3,7 @@ import { ArrowRight, CalendarCheck, ClipboardCheck, FileCheck, Target, ShoppingB
 import Reveal from "@/components/Reveal";
 import TestimonialSlider from "./TestimonialSlider";
 import { bookConfig } from "@/config/site";
-import { getSettings } from "@/lib/content";
+import { getSettings, getTestimonials } from "@/lib/content";
 
 const features = [
   { Icon: CalendarCheck, t: "30-day plan", c: "#3b9cff" },
@@ -79,7 +79,7 @@ export default async function BookSection() {
 
         {/* Reviews slideshow */}
         <Reveal delay={120} className="h-full">
-          <TestimonialSlider />
+          <TestimonialSlider testimonials={await getTestimonials()} />
         </Reveal>
       </div>
     </section>

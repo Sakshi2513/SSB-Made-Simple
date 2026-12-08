@@ -29,6 +29,7 @@ export default function BuyButton({ productId, label = "Buy now", className = ""
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [coupon, setCoupon] = useState<string | null>(null);
 
   async function buy() {
     setMsg("");
@@ -39,7 +40,7 @@ export default function BuyButton({ productId, label = "Buy now", className = ""
     setBusy(true);
     try {
       const token = await auth?.currentUser?.getIdToken();
-      const res = await fetch("/api/payments/order", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ productId }) });
+      const res = await fetch("/api/payments/order", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ productId, coupon: coupon ?? "" }) });
       const order = await res.json();
       if (!res.ok) throw new Error(order.error || "Could not start the payment.");
       if (!(await loadCheckout()) || !window.Razorpay) throw new Error("Could not load the payment window. Check your connection.");
@@ -79,6 +80,11 @@ export default function BuyButton({ productId, label = "Buy now", className = ""
         {busy ? "Please wait..." : label} {!busy && <ArrowRight size={16} />}
         {!busy && price ? <span className="sr-only"> for ₹{price}</span> : null}
       </button>
+      {coupon === null ? (
+        <button type="button" onClick={() => setCoupon("")} className="mt-1.5 text-xs font-semibold text-slate-500 underline-offset-2 hover:underline">Have a coupon?</button>
+      ) : (
+        <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="Coupon code" aria-label="Coupon code" className="mt-1.5 w-40 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold uppercase text-slate-800 outline-none focus:border-[#1c4cb0]" />
+      )}
       {msg && <p role="alert" className="mt-2 text-xs font-semibold text-red-600">{msg}</p>}
     </div>
   );

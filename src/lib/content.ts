@@ -1,3 +1,4 @@
+import { testimonials } from "@/content/home";
 import { cacheLife } from "next/cache";
 import { posts as builtinPosts, type Post } from "@/content/posts";
 import { materials as builtinMaterials, type Material } from "@/content/materials";
@@ -167,4 +168,14 @@ export async function getProducts(): Promise<Product[]> {
     });
   });
   return [...map.values()].filter((p) => p.active && p.price > 0).sort((a, b) => a.order - b.order);
+}
+
+// Testimonials edited in /admin (stored as JSON in settings/testimonials); built-in list otherwise.
+export async function getTestimonials(): Promise<typeof testimonials> {
+  const rows = await fetchCollection("settings");
+  try {
+    const list = JSON.parse(String(rows?.find((x) => x._id === "testimonials")?.items ?? "null"));
+    if (Array.isArray(list) && list.length) return list;
+  } catch {}
+  return testimonials;
 }
