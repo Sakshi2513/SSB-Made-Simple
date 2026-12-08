@@ -11,7 +11,7 @@ export default function Logo({ onDark = false }: { onDark?: boolean }) {
         width={46}
         height={46}
         priority
-        className={`h-[46px] w-[46px] object-contain transition duration-300 group-hover:scale-105 ${onDark ? "drop-shadow-[0_0_10px_rgba(255,255,255,0.35)]" : "drop-shadow-[0_2px_6px_rgba(10,23,51,0.25)]"}`}
+        className={`h-[46px] w-[46px] object-contain transition duration-300 group-hover:scale-105`}
       />
       <span className="leading-none">
         <span className={`block text-[1.6rem] font-black tracking-tight ${onDark ? "text-white" : "text-[#0c2556]"}`}>SSB</span>
