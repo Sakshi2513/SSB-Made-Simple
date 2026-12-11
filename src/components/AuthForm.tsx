@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -23,6 +23,7 @@ export default function AuthForm() {
   const { signIn, signUp, signInWithGoogle, resetPassword, configured } = useAuth();
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "signup">("login");
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("mode") === "signup") queueMicrotask(() => setMode("signup")); }, []);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

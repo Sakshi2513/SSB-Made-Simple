@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import MobileNav from "@/components/MobileNav";
 import FloatingContacts from "@/components/FloatingContacts";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import JoinNudge from "@/components/JoinNudge";
 import { AuthProvider } from "@/context/AuthContext";
 import ProfileGate from "@/components/ProfileGate";
 
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AnnouncementBar />
           <Header />
           <ProfileGate />
+          <JoinNudge />
           <main id="main" className="flex-1">
             {children}
           </main>
