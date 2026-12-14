@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 
 // Promo for AI interview questions built from the student's own PIQ.
-export default function AiPromo({ wide = false }: { wide?: boolean }) {
+export default function AiPromo({ wide = false, flat = false }: { wide?: boolean; flat?: boolean }) {
   return (
-    <div className={`relative overflow-hidden rounded-3xl border border-[#cfd9f5] bg-gradient-to-br from-[#eef3ff] via-white to-[#fff6dc] p-5 shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)] ${wide ? "sm:p-8" : ""}`}>
-      <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#3b6cff]/10 blur-2xl" />
+    <div className={flat ? "rounded-2xl border border-slate-200 bg-white p-6" : `relative overflow-hidden rounded-3xl border border-[#cfd9f5] bg-gradient-to-br from-[#eef3ff] via-white to-[#fff6dc] p-5 shadow-[0_18px_40px_-28px_rgba(12,37,86,0.5)] ${wide ? "sm:p-8" : ""}`}>
+      {!flat && <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#3b6cff]/10 blur-2xl" />}
       <div className={wide ? "relative grid items-center gap-6 md:grid-cols-[1.4fr_1fr]" : "relative"}>
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-navy px-3 py-1 text-[0.68rem] font-extrabold uppercase tracking-wider text-gold">

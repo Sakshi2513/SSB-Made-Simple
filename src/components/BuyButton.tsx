@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, TicketPercent } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 
@@ -81,9 +81,9 @@ export default function BuyButton({ productId, label = "Buy now", className = ""
         {!busy && price ? <span className="sr-only"> for ₹{price}</span> : null}
       </button>
       {coupon === null ? (
-        <button type="button" onClick={() => setCoupon("")} className="mt-1.5 text-xs font-semibold text-slate-500 underline-offset-2 hover:underline">Have a coupon?</button>
+        <button type="button" onClick={() => setCoupon("")} className="mx-auto mt-2 flex items-center gap-1.5 rounded-full border border-dashed border-[#d9a400] bg-[#fff4c2] px-3 py-1 text-xs font-extrabold text-[#0c2556] hover:bg-[#ffe985]"><TicketPercent size={14} aria-hidden="true" /> Have a coupon?</button>
       ) : (
-        <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="Coupon code" aria-label="Coupon code" className="mt-1.5 w-40 rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-bold uppercase text-slate-800 outline-none focus:border-[#1c4cb0]" />
+        <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="Coupon code" aria-label="Coupon code" className="mx-auto mt-2 block w-40 rounded-lg border-2 border-dashed border-[#d9a400] bg-white px-2.5 py-1 text-center text-xs font-bold uppercase text-slate-800 outline-none focus:border-[#1c4cb0]" />
       )}
       {msg && <p role="alert" className="mt-2 text-xs font-semibold text-red-600">{msg}</p>}
     </div>
