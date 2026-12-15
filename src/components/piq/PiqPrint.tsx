@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Download, Loader2, Pencil, Printer } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { cellKey, piqSections } from "@/content/piq";
+import { cellKey, sectionsFor } from "@/content/piq";
 import { loadAttempt, loadMaster, type Attempt, type PiqData } from "@/lib/piqStore";
 import { services } from "@/components/piq/MissionCard";
 import { ghostBtn, goldBtn } from "@/components/admin/ui";
@@ -91,8 +91,8 @@ export default function PiqPrint() {
             <tr>{[attempt?.board, attempt?.batch, attempt?.chest, attempt?.roll].map((v, i) => <td key={i} className={`${cell} h-7`}>{v}</td>)}</tr>
           </tbody>
         </table>
-        {piqSections.map((s) => (
-          <section key={s.id} className={`group relative mt-3 break-inside-avoid rounded ${own ? "-mx-2 px-2 py-1 transition hover:bg-amber-50 [.pdf-mode_&]:hover:bg-transparent print:hover:bg-transparent" : ""}`}>
+        {sectionsFor(data).map((s) => (
+          <section key={s.id} className={`group relative mt-3 break-inside-avoid ${s.id === "svc" ? "break-before-page" : ""} rounded ${own ? "-mx-2 px-2 py-1 transition hover:bg-amber-50 [.pdf-mode_&]:hover:bg-transparent print:hover:bg-transparent" : ""}`}>
             {own && <Link href={edit(`#piq-${s.id}`)} aria-label={`Edit ${s.title}`} className="absolute inset-0 z-10 print:hidden [.pdf-mode_&]:hidden" />}
             <h2 className="flex items-center gap-2 font-bold">{s.no}. {s.title}{own && <span className="ml-auto hidden items-center gap-1 rounded-full bg-[#0c2556] px-2 py-0.5 font-sans text-[10px] text-white group-hover:inline-flex print:!hidden [.pdf-mode_&]:!hidden"><Pencil size={10} /> Edit</span>}</h2>
             {s.fields?.map((f) => (

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Circle, Lightbulb, Printer, Save } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { autoDash, blankFields, cellKey, piqProgress, piqSections, results } from "@/content/piq";
+import { autoDash, blankFields, cellKey, piqProgress, results, sectionsFor } from "@/content/piq";
 import { loadAttempt, loadMaster, saveMaster, updateAttempt, type Attempt, type PiqData } from "@/lib/piqStore";
 import { panel, started } from "@/components/piq/MissionCard";
 import { ghostBtn, goldBtn, inputCls, labelCls } from "@/components/admin/ui";
@@ -95,7 +95,7 @@ export default function PiqForm() {
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-[#1c4cb0] transition-all" style={{ width: `${piqProgress(data)}%` }} /></div>
           </div>
           <nav aria-label="PIQ sections" className="flex gap-1 overflow-x-auto p-2 lg:max-h-[calc(100vh-16rem)] lg:flex-col lg:overflow-y-auto">
-            {piqSections.map((s) => (
+            {sectionsFor(data).map((s) => (
               <a key={s.id} href={`#piq-${s.id}`} className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 lg:whitespace-normal">
                 {started(data, s) ? <CheckCircle2 size={16} className="shrink-0 text-emerald-600" /> : <Circle size={16} className="shrink-0 text-slate-300" />} {s.title}
               </a>
@@ -145,7 +145,7 @@ export default function PiqForm() {
         </div>
       )}
 
-      {piqSections.map((s) => (
+      {sectionsFor(data).map((s) => (
         <section key={s.id} id={`piq-${s.id}`} className={`${card} scroll-mt-44 lg:scroll-mt-24`}>
           <h2 className="text-base font-extrabold text-slate-900">{s.no}. {s.title}</h2>
           {s.tip && <p className="mt-2 flex items-start gap-2 rounded-xl bg-[#fff8e1] p-3 text-sm text-[#6b5200]"><Lightbulb size={16} className="mt-0.5 shrink-0" /> {s.tip}</p>}

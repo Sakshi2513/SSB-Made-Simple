@@ -142,5 +142,47 @@ export const ioQuestionBank: [string, string[]][] = [
     "What were you thinking while waiting outside?", "Is it fair to group freshers, repeaters and recommended candidates separately?", "Any suggestions for us?",
     "Which question did you expect that I did not ask?",
   ]],
+  ["CIQ 1: Education, friends, teachers and achievements", [
+    "Walk me through your studies from Class 10 to today: marks in each stage, subjects you liked, subjects you avoided, teachers who mattered, close friends, sports and any prizes.",
+    "Which year did your marks rise or fall, and what changed in your life then?", "Which subject came easiest to you, and which one fought back?",
+    "Which teacher shaped you most, and what did you take from them?", "Name your three closest friends and one strong and one weak point of each.",
+    "Which games did you play, at what level, and what was your best moment?", "Did you hold any post or lead any team in school or college?",
+    "Which competition did you take part in, and what happened?", "What is your greatest achievement during your studies?", "If you could redo your academics, what would you do differently?",
+  ]],
+  ["CIQ 2: Family, duties and relationships", [
+    "Tell me about everyone at home: what they do, how close you are, and how your family spends time together.",
+    "Who in the family do you feel closest to, and why?", "Which chores or responsibilities are really yours at home?", "How do you plan and track your pocket money or income?",
+    "What do your neighbours think of your family, and how do you get along?", "When you need advice, who do you go to, and on what matters?",
+    "Describe a tough situation in your family and what you did.", "What values did you pick up from your parents?", "How do you help your parents in practice?",
+  ]],
+  ["CIQ 3: Hobbies, interests and daily routine", [
+    "Which hobbies do you follow, for how long, and what do you gain from them?", "Take me through an ordinary day, from waking up to sleeping.",
+    "What do you usually do on a Sunday or a holiday?", "How do you balance study, exercise and interests?", "How much time do you give to physical fitness each day?",
+    "Which new skill have you picked up lately?", "Which activity would you like to start in the next year?", "What do you do with friends when you meet?",
+    "Pick your main hobby: what are its rules, terms or techniques, and what is your own experience with it?",
+  ]],
+  ["CIQ 4: General awareness and defence awareness", [
+    "Name three national developments from the last month and tell me why each matters.", "Which events in the world have you followed, and why did they catch your attention?",
+    "What are the biggest challenges India faces today?", "What recent changes have happened in the Armed Forces?", "How do the Army, Navy and Air Force differ in role and structure?",
+    "What does the Chief of Defence Staff do?", "Which joint military exercise has India taken part in recently?", "Tell me about India's neighbours and our relations with each.",
+    "What are the main industries and problems of your home state and hometown?", "Which sporting or science event did you follow, and what did you learn?",
+    "If you do not know an answer, how will you handle it in front of me?",
+  ]],
+  ["CIQ 5: Strengths, weaknesses and self-assessment", [
+    "List three strengths and three weaknesses, with an example for each.", "What have you done so far to fix your weaknesses?", "How would your friends describe you, and your parents?",
+    "What do your parents wish you would change?", "Which failure taught you the most?", "Which psychology test and which GTO task did you like best, and why?",
+    "How do you rate your own performance in the last few days?", "How have you changed as a person in the last year?", "Tell me an example where you improved a weak area step by step.",
+  ]],
+  ["CIQ 6: Motivation for the Armed Forces", [
+    "Why do you want to join the Armed Forces, and why as an officer?", "Why this service and not the other two?", "What do you think an officer's duties are?",
+    "Which hardships of service life worry you, and how will you cope?", "What will you do if you are not recommended this time?", "What is your backup plan?",
+    "If you were not recommended before, what did you think went wrong and what did you fix?", "Why should we select you?", "Where do you see yourself ten years after joining?",
+  ]],
+  ["For serving candidates", [
+    "Tell me about your unit, your trade or branch, and your present rank.", "Walk me through every rank you have held, the year of promotion and your job in each.",
+    "Which operational areas have you served in, for how long, and what was your role?", "Which courses have you done, where, and how did you do?", "Does your CO know about this SSB, and what did he say?",
+    "Why leave a secure service to become an officer?", "How will you lead men who were your colleagues yesterday?", "What will you do if you are not selected and return to your unit?",
+    "What is your medical category, and has it ever changed?", "How is an officer's life different from yours today?",
+  ]],
 ];
 export const ioBankCount = ioQuestionBank.reduce((n, [, q]) => n + q.length, 0);

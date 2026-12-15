@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, CheckCircle2, Circle, ClipboardList, ListChecks, Printer, Target } from "lucide-react";
-import { piqProgress, piqSections } from "@/content/piq";
+import { piqProgress, piqSections, sectionsFor } from "@/content/piq";
 import { daysLeft, type PiqData } from "@/lib/piqStore";
 import { inputCls } from "@/components/admin/ui";
 
@@ -163,7 +163,7 @@ export function PiqMeter({ data }: { data: PiqData }) {
     <div className={panel}>
       <div className={panelHead}><h2 className={panelTitle}>Master PIQ</h2><span className="text-sm font-bold text-[#1c4cb0]">{progress}%</span></div>
       <ul className="p-2">
-        {piqSections.map((s) => {
+        {sectionsFor(data).map((s) => {
           const on = started(data, s);
           return (
             <li key={s.id}>

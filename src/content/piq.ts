@@ -2,7 +2,7 @@
 // form, the printable copy and the progress bar all stay in step.
 export type Field = { k: string; label: string; tip?: string; ex?: string; type?: "text" | "date" | "select" | "area"; options?: string[] };
 export type Table = { k: string; head: string[]; cols: string[]; rows: string[] };
-export type Section = { id: string; no: string; title: string; fields?: Field[]; table?: Table; tip?: string };
+export type Section = { id: string; no: string; title: string; fields?: Field[]; table?: Table; tip?: string; serving?: true };
 
 const yesNo = ["Yes", "No"];
 const rows = (n: number) => Array.from({ length: n }, (_, i) => String(i + 1));
@@ -92,10 +92,35 @@ export const piqSections: Section[] = [
   {
     id: "service", no: "12-13", title: "Commission and service",
     fields: [
+      { k: "servingNow", label: "Are you serving in the Armed Forces or CAPF?", type: "select", options: yesNo, tip: "Choose Yes to add the extra page for service personnel." },
       { k: "commission", label: "Nature of commission", type: "select", options: ["Permanent", "Short Service"] },
       { k: "serviceChoice", ex: "1st choice, 2nd choice, 3rd choice", label: "Choice of service (in order)", tip: "Know why you chose this order." },
       { k: "chances", ex: "Army __, Navy __, Air Force __", label: "Chances already availed in all three services" },
     ],
+  },
+  {
+    id: "svc", no: "Service page", title: "For service personnel only", serving: true,
+    tip: "This page is filled only by candidates already serving. Your unit and rank will be asked about, so keep every detail exact.",
+    fields: [
+      { k: "svcBatch", ex: "Batch no. / Chest no.", label: "Candidate's batch and chest no." },
+      { k: "svcPersonalNo", ex: "Your personal / service number", label: "Personal no." },
+      { k: "svcRank", ex: "Your present rank", label: "Rank" },
+      { k: "svcMedical", ex: "e.g. S1 H1 A1 P1 E1", label: "Medical category" },
+      { k: "svcUnit", ex: "Unit name and address", label: "Unit / unit address", type: "area" },
+    ],
+  },
+  {
+    id: "svcrec", no: "Service page", title: "Service record (from the date of enrolment)", serving: true,
+    table: { k: "svcrec", head: ["No.", "Rank", "Year of appointment", "Name of employment in the rank", "Outstanding achievement, if any", "Remarks"], cols: ["rank", "year", "employment", "award", "remarks"], rows: rows(3) },
+  },
+  {
+    id: "svcops", no: "Service page", title: "Record of operational service, if any", serving: true,
+    tip: "Write NIL if you have none. Know the place, dates and your role.",
+    table: { k: "svcops", head: ["No.", "Locality of operational service", "From", "To", "Outstanding achievement, if any", "Remarks"], cols: ["place", "from", "to", "award", "remarks"], rows: rows(2) },
+  },
+  {
+    id: "svccourse", no: "Service page", title: "Courses attended at Army / Navy / Air Force / school of instruction", serving: true,
+    table: { k: "svccourse", head: ["No.", "Course attended", "School of instruction", "Duration of training", "Result, if any", "Remarks"], cols: ["name", "school", "duration", "result", "remarks"], rows: rows(3) },
   },
   {
     id: "previous", no: "14", title: "Previous interviews",
@@ -104,29 +129,34 @@ export const piqSections: Section[] = [
   },
 ];
 
+// A candidate who is serving also fills the extra service-personnel page.
+export const isServing = (d: Record<string, string>) => d.servingNow === "Yes" || /^yes/i.test(d.ip_serving ?? "");
+export const sectionsFor = (d: Record<string, string>) => (isServing(d) ? piqSections : piqSections.filter((s) => !s.serving));
+
 export const entryTypes = ["NDA", "CDS", "AFCAT", "SSC Tech", "TGC", "TES", "NCC Special Entry", "JAG", "ACC", "Territorial Army"];
 export const results = ["Awaiting", "Screened out", "Conference out", "Recommended", "Merit in", "Merit out", "Medically unfit"];
 
 export const cellKey = (table: string, row: number, col: string) => `${table}_${row}_${col}`;
 
 // Fields that most candidates legitimately leave blank do not count against progress.
-const optional = new Set(["ageAtDeath", "nccTotal", "nccWing", "nccDivision", "nccCert"]);
+const optional = new Set(["servingNow", "ageAtDeath", "nccTotal", "nccWing", "nccDivision", "nccCert"]);
 
-function needed(): string[] {
+function needed(d: Record<string, string> = {}): string[] {
   const need: string[] = [];
-  for (const s of piqSections) for (const f of s.fields ?? []) if (!optional.has(f.k)) need.push(f.k);
+  for (const s of sectionsFor(d)) for (const f of s.fields ?? []) if (!optional.has(f.k)) need.push(f.k);
   need.push(cellKey("family", 0, "job"), cellKey("family", 1, "job"), cellKey("edu", 0, "school"), cellKey("edu", 0, "marks"), cellKey("edu", 1, "school"), cellKey("edu", 1, "marks"), cellKey("sport", 0, "name"));
+  if (isServing(d)) need.push("svcPersonalNo", "svcRank", "svcUnit", "svcMedical", cellKey("svcrec", 0, "rank"));
   return need;
 }
 
 export function piqProgress(data: Record<string, string>): number {
-  const need = needed();
+  const need = needed(data);
   return Math.round((need.filter((k) => data[k]?.trim()).length / need.length) * 100);
 }
 
 // Text fields still blank (selects are left for the student to choose).
 const selects = new Set(piqSections.flatMap((s) => (s.fields ?? []).filter((f) => f.type === "select" || f.type === "date").map((f) => f.k)));
-export const blankFields = (data: Record<string, string>) => needed().filter((k) => !data[k]?.trim() && !selects.has(k));
+export const blankFields = (data: Record<string, string>) => needed(data).filter((k) => !data[k]?.trim() && !selects.has(k));
 
 // Fields that do not apply get a dash automatically.
 export function autoDash(data: Record<string, string>): Record<string, string> {
