@@ -15,7 +15,7 @@ const card = "rounded-2xl border border-slate-200 bg-white";
 function Head({ id, eyebrow, title, sub }: { id: string; eyebrow: string; title: string; sub: string }) {
   return (
     <Reveal className="mb-8">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#1c4cb0]">{eyebrow}</p>
+      <p className="inline-flex items-center gap-2 rounded-full border border-[#c9d6ef] bg-white px-3 py-1 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[#1c4cb0]"><span className="h-1.5 w-1.5 rotate-45 bg-gold" aria-hidden="true" />{eyebrow}</p>
       <h2 id={id} className="mt-2 text-2xl font-black tracking-tight text-[#0c2556] md:text-3xl">{title}</h2>
       <span className="mt-3 block h-1 w-12 rounded-full bg-gold" aria-hidden="true" />
       <p className="mt-3 text-sm text-slate-500">{sub}</p>
@@ -52,6 +52,8 @@ export default async function PaidMaterial({ children }: { children?: React.Reac
         <div className="grid gap-4 lg:grid-cols-[5fr_7fr]">
           <Reveal className="relative isolate flex flex-col overflow-hidden rounded-3xl border-2 border-gold/60 bg-[#0c2556] p-7 text-white md:p-8">
             <span className="bg-grid absolute inset-0 -z-10 opacity-30" aria-hidden="true" />
+            <span className="tristripe absolute inset-x-0 top-0" aria-hidden="true" />
+            <Star size={150} fill="currentColor" className="absolute -bottom-10 -right-8 -z-10 text-white/[0.05]" aria-hidden="true" />
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-lg font-black">{plan.name}</h3>
               <span className="shrink-0 rounded-full bg-gold px-3 py-1 text-[0.65rem] font-black uppercase tracking-wider text-[#0c2556] motion-safe:animate-pulse">Best value</span>
@@ -75,6 +77,7 @@ export default async function PaidMaterial({ children }: { children?: React.Reac
               const t = packTopics[p.id] ?? [];
               return (
                 <Reveal as="li" key={p.id} delay={i * 90} className={`${card} flex flex-col p-6 transition duration-300 hover:-translate-y-1.5 hover:border-[#1c4cb0]/40 hover:shadow-lg`}>
+                  <span className="-mx-6 -mt-6 mb-5 h-1.5 rounded-t-2xl" style={{ background: p.accent }} aria-hidden="true" />
                   <h3 className="flex items-center gap-2 text-sm font-bold text-slate-600"><span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.accent }} />{p.name}</h3>
                   <p className="mt-3 text-3xl font-black tracking-tight text-[#0c2556]">₹{p.price}<span className="ml-1.5 text-xs font-semibold text-slate-400">lifetime</span></p>
                   <p className="mt-1 text-xs text-slate-500">{filesIn(p.id)} files · {t.join(", ")}</p>
@@ -98,7 +101,8 @@ export default async function PaidMaterial({ children }: { children?: React.Reac
           {books.map((b, i) => {
             const p = products.find((x) => x.id === b.product)?.price ?? 59;
             return (
-              <Reveal as="li" key={b.slug} delay={i * 90} className={`group ${card} flex flex-col items-center p-6 text-center transition duration-300 hover:-translate-y-1.5 hover:border-[#1c4cb0]/40 hover:shadow-lg`}>
+              <Reveal as="li" key={b.slug} delay={i * 90} className={`group ${card} relative isolate flex flex-col items-center overflow-hidden p-6 text-center transition duration-300 hover:-translate-y-1.5 hover:border-[#1c4cb0]/40 hover:shadow-lg`}>
+                <span className="absolute inset-x-0 top-0 -z-10 h-28" style={{ background: `${b.accent}1f` }} aria-hidden="true" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/books/${b.slug}/thumb.webp`} alt={`${b.title} cover`} width={108} height={150} loading="lazy" className="h-[150px] w-[108px] rounded-md object-cover ring-1 ring-black/10 transition duration-300 group-hover:-rotate-3 group-hover:scale-105" />
                 <div className="mt-4 flex w-full flex-1 flex-col items-center">

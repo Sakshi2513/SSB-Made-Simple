@@ -14,7 +14,7 @@ export default async function StudyMaterialPage() {
   return (
     <>
       <PageHero image="page-study|wat" title="Study Material" subtitle="Simple guides and notes for every part of the SSB." />
-      <section className="bg-[#f3f6fc]">
+      <section className="bg-dots relative bg-[#f3f6fc]">
         <div className="container-x py-12">
           <PaidMaterial>
             <section id="free" aria-labelledby="free-h" className="scroll-mt-28">
