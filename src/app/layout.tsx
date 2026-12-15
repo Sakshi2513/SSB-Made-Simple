@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import MobileNav from "@/components/MobileNav";
 import FloatingContacts from "@/components/FloatingContacts";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import SplashScreen from "@/components/SplashScreen";
 import JoinNudge from "@/components/JoinNudge";
 import { AuthProvider } from "@/context/AuthContext";
 import ProfileGate from "@/components/ProfileGate";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="flex min-h-full flex-col pb-16 md:pb-0">
         <AuthProvider>
+          <SplashScreen />
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-gold focus:px-3 focus:py-2"
