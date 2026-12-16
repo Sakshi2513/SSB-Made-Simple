@@ -303,6 +303,8 @@ export function TestimonialsAdmin() {
 export function ActivityLog() {
   const { data, err } = useTool<{ rows: Row[] }>("log");
   return (
+    <>
+    <SystemHealth />
     <Panel title="Activity log">
       {err && <Status msg={err} />}
       <p className="mb-2 text-xs text-slate-500">Access changes, AI tries, coupons, refunds of access and testimonial edits. Latest 100.</p>
@@ -311,6 +313,39 @@ export function ActivityLog() {
           <li key={String(r.id)} className="flex flex-wrap justify-between gap-2 py-2"><span className="text-[#0c2556]">{String(r.what)}</span><span className="text-xs text-slate-500">{String(r.by)} · {new Date(Number(r.at)).toLocaleString("en-IN")}</span></li>
         ))}
         {data?.rows.length === 0 && <li className="py-2 text-slate-500">Nothing logged yet.</li>}
+      </ul>
+    </Panel>
+    </>
+  );
+}
+
+/* ---------- Server errors and backup ---------- */
+function SystemHealth() {
+  const { data, err } = useTool<{ rows: Row[] }>("errors");
+  const [state, setState] = useState("");
+  async function backup() {
+    setState("Preparing backup...");
+    try {
+      const json = await tool("backup");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(json, null, 2)], { type: "application/json" }));
+      a.download = `ssb-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setState("Backup downloaded. It holds students' personal details, so keep it private.");
+    } catch (e) {
+      setState(errMsg(e));
+    }
+  }
+  return (
+    <Panel title="Backup and server errors">
+      <button onClick={backup} className="rounded-xl bg-[#0c2556] px-4 py-2 text-sm font-semibold text-white">Download database backup</button>
+      {state && <p className="mt-2 text-xs text-slate-500">{state}</p>}
+      {err && <Status msg={err} />}
+      <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        {(data?.rows ?? []).map((r) => (
+          <li key={String(r.id)} className="py-2"><span className="font-semibold text-[#0c2556]">{String(r.where)}</span> <span className="text-slate-600">{String(r.message)}</span><span className="block text-xs text-slate-500">{new Date(Number(r.at)).toLocaleString("en-IN")}</span></li>
+        ))}
+        {data?.rows.length === 0 && <li className="py-2 text-slate-500">No server errors recorded.</li>}
       </ul>
     </Panel>
   );

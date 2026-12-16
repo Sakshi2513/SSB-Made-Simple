@@ -1,10 +1,23 @@
-import { Timestamp } from "firebase-admin/firestore";
+import { Timestamp, type CollectionReference } from "firebase-admin/firestore";
 import { adminAuth, adminConfigured, adminDb } from "@/lib/firebaseAdmin";
 import { grantAccess, loadProduct } from "@/lib/payments";
 import { GUIDE_LIMIT } from "@/lib/piqGuide";
 
 const ms = (v: unknown) => (v as Timestamp | undefined)?.toMillis?.() ?? 0;
 const bad = (error: string, status = 400) => Response.json({ error }, { status });
+
+// Every document, including sub-collections, keyed by its path. Timestamps become ISO strings.
+async function dump(cols: CollectionReference[], out: Record<string, unknown> = {}) {
+  for (const col of cols) {
+    const refs = await col.listDocuments();
+    for (const ref of refs) {
+      const snap = await ref.get();
+      if (snap.exists) out[ref.path] = JSON.parse(JSON.stringify(snap.data(), (_, v) => (v && typeof v === "object" && typeof v._seconds === "number" ? new Date(v._seconds * 1000).toISOString() : v)));
+      await dump(await ref.listCollections(), out);
+    }
+  }
+  return out;
+}
 
 // Admin-only actions that the Firestore rules keep away from the browser:
 // AI-question tries, product access, coupons and the activity log. Every change is logged.
@@ -86,6 +99,15 @@ export async function POST(req: Request) {
       if (s("what")) await log(s("what").slice(0, 200));
       const q = await db.collection("adminLog").orderBy("at", "desc").limit(100).get();
       return Response.json({ rows: q.docs.map((d) => ({ id: d.id, what: d.get("what"), by: d.get("by"), at: ms(d.get("at")) })) });
+    }
+    case "errors": {
+      const q = await db.collection("errorLog").orderBy("at", "desc").limit(50).get();
+      return Response.json({ rows: q.docs.map((d) => ({ id: d.id, where: d.get("where"), message: d.get("message"), at: ms(d.get("at")) })) });
+    }
+    case "backup": {
+      const data = await dump(await db.listCollections());
+      await log("Downloaded a database backup");
+      return Response.json({ takenAt: new Date().toISOString(), data });
     }
   }
   return bad("Unknown action.");

@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { adminConfigured, adminDb } from "@/lib/firebaseAdmin";
+import { logError } from "@/lib/errorLog";
 import { findPaymentByRazorpayId, revokeByPayment, settlePayment, verifyWebhookSignature } from "@/lib/payments";
 
 // Razorpay -> server. Handles successful, failed and refunded payments, even if the buyer closed the browser.
@@ -18,7 +19,10 @@ export async function POST(req: Request) {
   try {
     if (evt.event === "payment.captured" || evt.event === "order.paid") {
       const orderId = pay?.order_id ?? evt.payload?.order?.entity?.id;
-      if (orderId && pay?.id) await settlePayment(orderId, pay.id);
+      if (orderId && pay?.id) {
+        const r = await settlePayment(orderId, pay.id);
+        if (!r.ok && r.reason !== "unknown-order") await logError("Paid but not unlocked", `${orderId}: ${r.reason}`);
+      }
     } else if (evt.event === "payment.failed") {
       // Only mark failed if it was never paid; a later successful attempt on the same order still settles.
       const ref = pay?.order_id ? adminDb().collection("payments").doc(pay.order_id) : null;
@@ -39,7 +43,8 @@ export async function POST(req: Request) {
         }
       }
     }
-  } catch {
+  } catch (e) {
+    await logError(`Payment webhook ${evt.event}`, e);
     return new Response("error", { status: 500 }); // Razorpay retries on non-2xx
   }
   return new Response("ok");

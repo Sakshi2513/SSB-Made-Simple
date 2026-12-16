@@ -1,3 +1,4 @@
+import { logError } from "@/lib/errorLog";
 import { limited, tooMany } from "@/lib/rateLimit";
 import { Timestamp } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebaseAdmin";
@@ -70,6 +71,7 @@ export async function POST(req: Request) {
 [Loophole check: the candidate's own answers]
 ${ipText(data)}`);
   } catch (e) {
+    await logError("AI question generation", e);
     const busy = e instanceof Error && e.message === "BUSY";
     return nope(busy ? "Many students are generating right now. Please try again in a minute." : e instanceof Error ? e.message : "Could not generate.", busy ? 503 : 502);
   }

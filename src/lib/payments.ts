@@ -121,9 +121,14 @@ export async function settlePayment(orderId: string, razorpayPaymentId: string) 
   const product = await loadProduct(String(p.productId));
   if (!product) return { ok: false as const, reason: "unknown-product" };
   await grantAccess(String(p.uid), product, razorpayPaymentId);
-  await ref.set({ status: "paid", paymentId: razorpayPaymentId, paidAt: Timestamp.now() }, { merge: true });
-  if (p.coupon) await bumpCoupon(String(p.coupon));
-  return { ok: true as const, already: false };
+  // The browser, webhook and sync can arrive together: only the first one marks it paid and counts the coupon.
+  const first = await db.runTransaction(async (tx) => {
+    if ((await tx.get(ref)).data()?.status === "paid") return false;
+    tx.set(ref, { status: "paid", paymentId: razorpayPaymentId, paidAt: Timestamp.now() }, { merge: true });
+    return true;
+  });
+  if (first && p.coupon) await bumpCoupon(String(p.coupon));
+  return { ok: true as const, already: !first };
 }
 
 // Finds a payment record by the Razorpay payment id (used by refund webhooks).

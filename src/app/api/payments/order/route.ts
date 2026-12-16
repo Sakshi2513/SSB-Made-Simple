@@ -2,6 +2,7 @@ import { Timestamp } from "firebase-admin/firestore";
 import { adminAuth, adminConfigured, adminDb } from "@/lib/firebaseAdmin";
 import { getBuiltinProduct } from "@/content/products";
 import { couponFor } from "@/lib/coupons";
+import { logError } from "@/lib/errorLog";
 import { loadProduct, razorpayConfigured } from "@/lib/payments";
 import { limited, tooMany } from "@/lib/rateLimit";
 
@@ -75,6 +76,7 @@ export async function POST(req: Request) {
   });
   if (!res.ok) {
     const detail = ((await res.json().catch(() => ({}))) as { error?: { description?: string } }).error?.description;
+    await logError("Payment order", detail ?? `Razorpay ${res.status}`);
     return Response.json({ error: detail ? `Razorpay: ${detail}` : "Could not start the payment. Please try again." }, { status: 502 });
   }
   const order = (await res.json()) as { id: string };
