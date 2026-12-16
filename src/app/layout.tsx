@@ -12,6 +12,7 @@ import MobileNav from "@/components/MobileNav";
 import FloatingContacts from "@/components/FloatingContacts";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import SplashScreen from "@/components/SplashScreen";
+import { Analytics } from "@vercel/analytics/next";
 import JoinNudge from "@/components/JoinNudge";
 import { AuthProvider } from "@/context/AuthContext";
 import ProfileGate from "@/components/ProfileGate";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <MobileNav />
           <FloatingContacts />
         </AuthProvider>
+        <Analytics />
       </body>
     </html>
   );
