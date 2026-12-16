@@ -3,6 +3,7 @@ import { adminAuth, adminConfigured, adminDb } from "@/lib/firebaseAdmin";
 import { getBuiltinProduct } from "@/content/products";
 import { couponFor } from "@/lib/coupons";
 import { loadProduct, razorpayConfigured } from "@/lib/payments";
+import { limited, tooMany } from "@/lib/rateLimit";
 
 // Identify the logged-in user without the admin SDK (used only for Razorpay TEST keys, before the server key is added).
 async function lookupUser(idToken: string): Promise<{ uid: string; email: string } | null> {
@@ -50,6 +51,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Your session expired. Please log in again." }, { status: 401 });
   }
 
+  if (tooMany(`order:${uid}`, 10)) return limited();
   const { productId, coupon } = (await req.json().catch(() => ({}))) as { productId?: string; coupon?: string };
   const product = productId ? (full ? await loadProduct(productId) : getBuiltinProduct(productId) ?? null) : null;
   if (!product || !product.active) return Response.json({ error: "This product is not available." }, { status: 404 });

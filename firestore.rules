@@ -61,6 +61,8 @@ service cloud.firestore {
       allow create: if request.resource.data.keys().hasOnly(['page', 'title', 'message', 'email', 'status', 'createdAt'])
         && request.resource.data.message is string && request.resource.data.message.size() > 0 && request.resource.data.message.size() <= 1000
         && request.resource.data.page is string && request.resource.data.page.size() <= 300
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
         && request.resource.data.status == 'open';
       allow read, update, delete: if isAdmin();
     }

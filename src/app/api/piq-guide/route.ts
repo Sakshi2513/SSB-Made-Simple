@@ -1,3 +1,4 @@
+import { limited, tooMany } from "@/lib/rateLimit";
 import { Timestamp } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { ownedProducts } from "@/lib/premiumAccess";
@@ -46,6 +47,7 @@ export async function POST(req: Request) {
   if (body.consent !== true) return nope("Please agree to send your PIQ to the AI service.", 400);
   const c = await context(req, body.attempt);
   if ("error" in c) return c.error!;
+  if (tooMany(`guide:${c.uid}`, 3)) return limited();
 
   const [master, attempt, saved] = await Promise.all([c.root.get(), c.attempt.get(), c.saved.get()]);
   if (!attempt.exists) return nope("This SSB entry was not found.", 404);
