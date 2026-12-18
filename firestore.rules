@@ -54,7 +54,7 @@ service cloud.firestore {
     match /boardReports/{id} {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'name', 'service', 'place', 'board', 'date', 'ppdt', 'psych', 'gd', 'lecturette', 'status', 'createdAt'])
-        && request.resource.data.service in ['army', 'navy', 'iaf']
+        && request.resource.data['service'] in ['army', 'navy', 'iaf']
         && request.resource.data.place is string && request.resource.data.place.size() <= 40
         && request.resource.data.ppdt.size() <= 2000 && request.resource.data.psych.size() <= 2000
         && request.resource.data.gd.size() <= 2000 && request.resource.data.lecturette.size() <= 2000
