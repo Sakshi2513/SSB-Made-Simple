@@ -18,7 +18,7 @@ const services: { id: Service; name: string }[] = [
 ];
 // Keep in step with the app (src/lib/boards.ts).
 const places: Record<Service, string[]> = {
-  army: ["Prayagraj", "Bhopal", "Bengaluru", "Kapurthala"],
+  army: ["Prayagraj", "Bhopal", "Bengaluru", "Jalandhar"],
   navy: ["Bengaluru", "Bhopal", "Visakhapatnam", "Kolkata", "Coimbatore"],
   iaf: ["Dehradun", "Mysuru", "Gandhinagar", "Varanasi", "Guwahati"],
 };
