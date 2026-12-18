@@ -46,8 +46,20 @@ service cloud.firestore {
 
     // Public content, admin-managed.
     match /{col}/{id} {
-      allow read: if col in ['posts', 'materials', 'settings', 'tests', 'questions', 'courses', 'notifications', 'downloads', 'products'];
-      allow write: if isAdmin() && col in ['posts', 'materials', 'settings', 'tests', 'questions', 'courses', 'notifications', 'downloads', 'products'];
+      allow read: if col in ['posts', 'materials', 'settings', 'tests', 'questions', 'courses', 'notifications', 'downloads', 'products', 'boards'];
+      allow write: if isAdmin() && col in ['posts', 'materials', 'settings', 'tests', 'questions', 'courses', 'notifications', 'downloads', 'products', 'boards'];
+    }
+
+    // Board experience sent from the app. Admins check it before it goes into "boards".
+    match /boardReports/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'service', 'place', 'board', 'date', 'ppdt', 'psych', 'gd', 'lecturette', 'status', 'createdAt'])
+        && request.resource.data.service in ['army', 'navy', 'iaf']
+        && request.resource.data.place is string && request.resource.data.place.size() <= 40
+        && request.resource.data.ppdt.size() <= 2000 && request.resource.data.psych.size() <= 2000
+        && request.resource.data.gd.size() <= 2000 && request.resource.data.lecturette.size() <= 2000
+        && request.resource.data.status == 'new';
+      allow read, update, delete: if isAdmin();
     }
 
     // Push tokens: a signed-in user can register a device token for themselves.

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, BarChart3, History, KeyRound, Quote, Sparkles, TicketPercent, Bell, BookOpen, ChevronRight, ClipboardCheck, CreditCard, Crown, HeartPulse, Menu, Package, Flag, Download, ExternalLink, FileText, HelpCircle, LayoutDashboard, Search, Settings, ShieldCheck, Users, X } from "lucide-react";
+import { CalendarDays, MessagesSquare, RadioTower, BarChart3, History, KeyRound, Quote, Sparkles, TicketPercent, Bell, BookOpen, ChevronRight, ClipboardCheck, CreditCard, Crown, HeartPulse, Menu, Package, Flag, Download, ExternalLink, FileText, HelpCircle, LayoutDashboard, Search, Settings, ShieldCheck, Users, X } from "lucide-react";
 import { useCollection } from "./ui";
 import { useAuth } from "@/context/AuthContext";
 import Overview from "./Overview";
@@ -18,6 +18,8 @@ import PremiumAdmin from "./PremiumAdmin";
 import PaymentsAdmin from "./PaymentsAdmin";
 import ReportsAdmin from "./ReportsAdmin";
 import DailyAdmin from "./DailyAdmin";
+import GdAdmin from "./GdAdmin";
+import BoardsAdmin from "./BoardsAdmin";
 import HealthAdmin from "./HealthAdmin";
 import PiqAdmin from "./PiqAdmin";
 import { AccessManager, ActivityLog, AiMonitor, Coupons, Revenue, TestimonialsAdmin } from "./Extras";
@@ -49,6 +51,8 @@ const groups = [
     name: "Content",
     items: [
       { id: "daily", label: "Daily tasks", Icon: CalendarDays, hint: "What students do each day in the app" },
+      { id: "gd", label: "GD topics", Icon: MessagesSquare, hint: "Current topic at each centre" },
+      { id: "boards", label: "Board updates", Icon: RadioTower, hint: "Recent boards, Army, Navy, IAF" },
       { id: "posts", label: "Blog posts", Icon: FileText, hint: "Write and publish posts" },
       { id: "materials", label: "Study guides", Icon: BookOpen, hint: "Free guides" },
       { id: "downloads", label: "Downloads", Icon: Download, hint: "Free PDFs and slides" },
@@ -183,6 +187,8 @@ export default function AdminApp() {
           </div>
         {tab === "overview" && <Overview go={go} />}
         {tab === "daily" && <DailyAdmin />}
+        {tab === "gd" && <GdAdmin />}
+        {tab === "boards" && <BoardsAdmin />}
         {tab === "posts" && <ArticleAdmin kind="posts" />}
         {tab === "materials" && <ArticleAdmin kind="materials" />}
         {tab === "downloads" && <DownloadsAdmin />}
