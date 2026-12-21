@@ -29,9 +29,6 @@ export default function SplashScreen() {
         <span className="sp-glow pointer-events-none absolute left-1/2 top-[44%] -z-10 h-[125%] w-[125%] rounded-full" aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/splash-badge.webp" alt="SSB Made Simple" className="sp-badge block h-auto w-full mix-blend-multiply" />
-        <span className="sp-starglow pointer-events-none absolute left-[-2%] top-[-2%] h-[26%] w-[26%] rounded-full" aria-hidden="true" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/splash-star.webp" alt="" aria-hidden="true" className="sp-star absolute left-[1%] top-[2%] h-auto w-[17%] mix-blend-multiply" />
         <svg viewBox="0 0 300 40" aria-hidden="true" className="mx-auto mt-2 block h-auto w-[72%] drop-shadow-[0_0_6px_rgba(59,156,255,0.5)]">
           <line x1="6" y1="8" x2="294" y2="8" stroke="#4a7a2e" strokeWidth="7" strokeLinecap="round" pathLength="1" className="sp-line" style={{ animationDelay: "1.0s" }} />
           <line x1="6" y1="22" x2="294" y2="22" stroke="#1c4cb0" strokeWidth="7" strokeLinecap="round" pathLength="1" className="sp-line" style={{ animationDelay: "1.35s" }} />
