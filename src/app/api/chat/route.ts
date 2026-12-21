@@ -12,13 +12,37 @@ const nope = (error: string, status: number, extra: object = {}) => Response.jso
 // Day boundary in India time, so the limit resets at midnight IST.
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 
+
+// First name, target exam and days to the next SSB, from the student's own account.
+async function about(uid: string) {
+  let name = "", exam = "", days: number | null = null;
+  try {
+    const u = (await adminDb().collection("users").doc(uid).get()).data();
+    name = String(u?.name ?? "").trim().split(/\s+/)[0].slice(0, 30);
+    exam = String(u?.targetExam ?? "").slice(0, 40);
+  } catch {}
+  try {
+    const at = await adminDb().collection("piq").doc(uid).collection("attempts").limit(10).get();
+    const now = Date.now();
+    for (const d of at.docs) {
+      const t = Date.parse(String(d.data().ssbDate ?? ""));
+      if (!Number.isNaN(t)) {
+        const n = Math.ceil((t - now) / 86_400_000);
+        if (n >= 0 && (days === null || n < days)) days = n;
+      }
+    }
+  } catch {}
+  return { name, exam, days };
+}
+
 // GET: how many questions are left today.
 export async function GET(req: Request) {
   const access = await ownedProducts(req);
   if (access instanceof Response) return access;
   const cap = access.admin ? 9999 : access.owned.size ? PREMIUM_DAILY : FREE_DAILY;
   const used = Number((await adminDb().collection("chatUsage").doc(`${access.uid}_${today()}`).get()).data()?.n ?? 0);
-  return Response.json({ left: Math.max(0, cap - used), cap, premium: access.owned.size > 0 }, { headers: { "Cache-Control": "private, no-store" } });
+  const me = await about(access.uid);
+  return Response.json({ left: Math.max(0, cap - used), cap, premium: access.owned.size > 0, name: me.name, days: me.days }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 // POST {mode, messages:[{role,content}]}: one reply from the mentor bot.
@@ -44,14 +68,11 @@ export async function POST(req: Request) {
     return nope(premium ? "You have used today's questions. They come back tomorrow." : `You have used your ${FREE_DAILY} free questions for today. They come back tomorrow, or a paid plan gives you ${PREMIUM_DAILY} a day.`, 429, { left: 0, cap });
   }
 
-  let exam = "";
-  try {
-    exam = String((await adminDb().collection("users").doc(access.uid).get()).data()?.targetExam ?? "").slice(0, 40);
-  } catch {}
+  const me = await about(access.uid);
 
   let reply: string;
   try {
-    reply = await chatReply(messages, systemPrompt(mode, { exam, premium }));
+    reply = await chatReply(messages, systemPrompt(mode, { ...me, premium }));
   } catch (e) {
     const busy = e instanceof Error && e.message === "BUSY";
     if (!busy) await logError("Mentor chat", e);
