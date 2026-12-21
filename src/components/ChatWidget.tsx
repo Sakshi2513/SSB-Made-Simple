@@ -72,10 +72,15 @@ export default function ChatWidget() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Ask the mentor"
-          className="fixed bottom-[5.25rem] left-3 z-30 flex h-12 items-center gap-2 rounded-full bg-[#0c2556] pl-3.5 pr-4 text-sm font-bold text-white shadow-lg ring-2 ring-white/70 transition hover:scale-105 active:scale-95 md:bottom-6 md:left-5"
+          aria-label="Ask Sherpa, your mentor"
+          title="Ask Sherpa"
+          className="group fixed bottom-[5.25rem] left-3 z-30 flex items-center gap-2 transition active:scale-95 md:bottom-6 md:left-5"
         >
-          <Sparkles size={18} className="text-[#ffd43b]" /> Ask Sherpa
+          <span style={{ "--glow": "rgba(255,212,59,0.75)" } as React.CSSProperties} className="social-pulse grid h-16 w-16 place-items-center rounded-full bg-white shadow-xl ring-[3px] ring-[#ffd43b] transition group-hover:scale-110">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/chest-number.webp" alt="" width={46} height={46} className="h-[46px] w-[46px] object-contain" />
+          </span>
+          <span className="rounded-full bg-[#0c2556] px-3.5 py-2 text-xs font-extrabold tracking-wider text-white shadow-lg ring-2 ring-white/70">ASK SHERPA</span>
         </button>
       )}
       {open && (
