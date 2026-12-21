@@ -10,6 +10,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileNav from "@/components/MobileNav";
 import FloatingContacts from "@/components/FloatingContacts";
+import ChatWidget from "@/components/ChatWidget";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import SplashScreen from "@/components/SplashScreen";
 import { Analytics } from "@vercel/analytics/next";
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <MobileNav />
           <FloatingContacts />
+          <ChatWidget />
         </AuthProvider>
         <Analytics />
       </body>
