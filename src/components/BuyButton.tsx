@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Loader2, TicketPercent } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 
@@ -29,7 +29,6 @@ export default function BuyButton({ productId, label = "Buy now", className = ""
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
-  const [coupon, setCoupon] = useState<string | null>(null);
 
   async function buy() {
     setMsg("");
@@ -40,7 +39,7 @@ export default function BuyButton({ productId, label = "Buy now", className = ""
     setBusy(true);
     try {
       const token = await auth?.currentUser?.getIdToken();
-      const res = await fetch("/api/payments/order", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ productId, coupon: coupon ?? "" }) });
+      const res = await fetch("/api/payments/order", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ productId }) });
       const order = await res.json();
       if (!res.ok) throw new Error(order.error || "Could not start the payment.");
       if (!(await loadCheckout()) || !window.Razorpay) throw new Error("Could not load the payment window. Check your connection.");
@@ -80,11 +79,6 @@ export default function BuyButton({ productId, label = "Buy now", className = ""
         {busy ? "Please wait..." : label} {!busy && <ArrowRight size={16} />}
         {!busy && price ? <span className="sr-only"> for ₹{price}</span> : null}
       </button>
-      {coupon === null ? (
-        <button type="button" onClick={() => setCoupon("")} className="mx-auto mt-2 flex items-center gap-1.5 rounded-full border border-dashed border-[#d9a400] bg-[#fff4c2] px-3 py-1 text-xs font-extrabold text-[#0c2556] hover:bg-[#ffe985]"><TicketPercent size={14} aria-hidden="true" /> Have a coupon?</button>
-      ) : (
-        <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="Coupon code" aria-label="Coupon code" className="mx-auto mt-2 block w-40 rounded-lg border-2 border-dashed border-[#d9a400] bg-white px-2.5 py-1 text-center text-xs font-bold uppercase text-slate-800 outline-none focus:border-[#1c4cb0]" />
-      )}
       {msg && <p role="alert" className="mt-2 text-xs font-semibold text-red-600">{msg}</p>}
     </div>
   );
