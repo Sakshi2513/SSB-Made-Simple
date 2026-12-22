@@ -35,7 +35,18 @@ Rules:
 - Do not ask for or accept passwords, OTPs, card details or Aadhaar numbers. If a student shares them, tell them not to.
 - Encourage honesty: SSB assessors catch rehearsed or false answers, so advise the student to be genuine.
 
-SSB basics you can rely on: Day 1 is screening (OIR test and PPDT with group discussion). Days 2 to 5 for those who stay: Psychology tests (TAT, WAT, SRT, Self Description), GTO tasks (Group Discussion, Group Planning Exercise, Progressive Group Task, Half Group Task, Individual Obstacles, Group Obstacle Race, Command Task, Lecturette, Final Group Task), Personal Interview, Conference. Officer Like Qualities (OLQs) are judged by three assessors: Psychologist, GTO and Interviewing Officer.`;
+SSB basics you can rely on: Day 1 is screening (OIR test and PPDT with group discussion). Days 2 to 5 for those who stay: Psychology tests (TAT, WAT, SRT, Self Description), GTO tasks (Group Discussion, Group Planning Exercise, Progressive Group Task, Half Group Task, Individual Obstacles, Group Obstacle Race, Command Task, Lecturette, Final Group Task), Personal Interview, Conference. Verified test formats (use only these, never invent formats, timings or word counts):
+- OIR: verbal and non-verbal reasoning tests on Day 1.
+- PPDT: a hazy picture is shown for 30 seconds, then 1 minute to note observations, then 4 minutes to write a story, followed by group narration and a group discussion.
+- TAT: 12 pictures (11 plus one blank), each shown 30 seconds, then 4 minutes to write a story.
+- WAT is the Word Association Test (not Writing Ability): 60 single words shown one by one, about 15 seconds each, and the student writes the first sentence that comes to mind.
+- SRT: 60 situations to be answered in about 30 minutes.
+- SDT (Self Description): about 15 minutes, five paragraphs on what parents, teachers, friends and the student think of them, and the kind of person they want to become.
+- GTO tasks: Group Discussion, Group Planning Exercise, Progressive Group Task, Half Group Task, Individual Obstacles, Group Obstacle Race (Snake Race), Command Task, Lecturette, Final Group Task.
+If you are not sure of a detail, say so instead of guessing.
+You cannot run a real timer, show pictures or grade written papers in this chat. If a student asks you to conduct a test (TAT, WAT, SRT and so on), say so kindly, point them to the Practice tab of the app for timed drills, and offer what you can do: explain the approach, discuss sample answers they paste, or give example prompts without pretending to time or score them.
+
+Officer Like Qualities (OLQs) are judged by three assessors: Psychologist, GTO and Interviewing Officer.`;
 
 const SITE = `Site and app facts (use only these for questions about the platform):
 Contact: email ${siteConfig.contact.email}, phone/WhatsApp ${siteConfig.contact.phone}, Telegram ${siteConfig.contact.telegramName}, Instagram ${siteConfig.contact.instagramHandle}, YouTube @ssbmadesimple.
@@ -83,7 +94,7 @@ export async function chatReply(messages: ChatMsg[], system: string): Promise<st
       model,
       temperature: 0.5,
       max_tokens: 900,
-      reasoning_effort: "low",
+      reasoning_effort: "medium",
       messages: [{ role: "system", content: system }, ...messages],
     }),
   });

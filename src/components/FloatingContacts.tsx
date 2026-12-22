@@ -8,8 +8,8 @@ export default function FloatingContacts() {
   const [open, setOpen] = useState(false);
   const list = socials.filter((s) => s.key !== "instagram");
   return (
-    <div className="print:hidden fixed bottom-[5.25rem] right-3 z-30 flex flex-col items-end gap-2.5 md:bottom-6 md:right-5">
-      <div className={`flex flex-col gap-2.5 ${open ? "flex" : "hidden md:flex"}`}>
+    <div className="print:hidden fixed bottom-[5.25rem] left-3 z-30 flex flex-col items-start gap-2.5 md:bottom-6 md:left-5">
+      <div className={`flex-col gap-2.5 ${open ? "flex" : "hidden"}`}>
         {list.map(({ key, label, href, Icon, bg, fg, glow }) => (
           <a
             key={key}
@@ -30,7 +30,7 @@ export default function FloatingContacts() {
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close contact options" : "Open contact options"}
         aria-expanded={open}
-        className="grid h-11 w-11 place-items-center rounded-full bg-[#0c2556] text-gold shadow-lg ring-2 ring-white/70 transition active:scale-95 md:hidden"
+        className="grid h-11 w-11 place-items-center rounded-full bg-[#0c2556] text-gold shadow-lg ring-2 ring-white/70 transition active:scale-95"
       >
         {open ? <X size={20} /> : <MessageCircle size={20} />}
       </button>

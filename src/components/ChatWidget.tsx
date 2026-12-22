@@ -22,7 +22,7 @@ const modes: { id: Mode; label: string; hello: (n: string, d: number | null) => 
 
 // **bold** and "- " bullets, nothing else.
 function Rich({ text }: { text: string }) {
-  const bold = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? <strong key={i} className="font-bold text-[#0c2556]">{p}</strong> : <Fragment key={i}>{p}</Fragment>));
+  const bold = (t: string) => t.split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? <strong key={i} className="font-bold text-[#0c2556]">{p}</strong> : <Fragment key={i}>{p.split(/\*(.+?)\*/g).map((q, j) => (j % 2 ? <em key={j}>{q}</em> : <Fragment key={j}>{q}</Fragment>))}</Fragment>));
   return (
     <div className="space-y-1.5">
       {text.split("\n").map((l, i) => {
@@ -116,17 +116,17 @@ export default function ChatWidget() {
           onClick={() => setOpen(true)}
           aria-label="Ask Sherpa, your mentor"
           title="Ask Sherpa"
-          className="group fixed bottom-[5.25rem] left-3 z-30 flex items-center gap-2 transition active:scale-95 md:bottom-6 md:left-5"
+          className="group fixed bottom-[5.25rem] right-3 z-30 flex items-center gap-2 transition active:scale-95 md:bottom-6 md:right-5"
         >
-          <span style={{ "--glow": "rgba(255,212,59,0.75)" } as React.CSSProperties} className="social-pulse grid h-16 w-16 place-items-center rounded-full bg-white shadow-xl ring-[3px] ring-[#ffd43b] transition group-hover:scale-110">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/chest-number.webp" alt="" width={46} height={46} className="h-[46px] w-[46px] object-contain" />
-          </span>
           <span className="rounded-full bg-[#0c2556] px-3.5 py-2 text-xs font-extrabold tracking-wider text-white shadow-lg ring-2 ring-white/70">ASK SHERPA</span>
+          <span style={{ "--glow": "rgba(255,212,59,0.75)" } as React.CSSProperties} className="social-pulse grid h-[72px] w-[72px] place-items-center rounded-full bg-white shadow-xl ring-4 ring-[#ffd43b] transition group-hover:scale-110">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/chest-number.webp" alt="" width={52} height={52} className="h-[52px] w-[52px] object-contain" />
+          </span>
         </button>
       )}
       {open && (
-        <div role="dialog" aria-label="Chat with Sherpa" className="fixed inset-x-2 bottom-[4.5rem] z-40 flex h-[min(80vh,660px)] flex-col overflow-hidden rounded-3xl border border-[#e3e9f4] bg-white shadow-2xl md:inset-x-auto md:bottom-6 md:left-5 md:w-[410px]">
+        <div role="dialog" aria-label="Chat with Sherpa" className="fixed inset-x-2 bottom-[4.5rem] z-40 flex h-[min(80vh,660px)] flex-col overflow-hidden rounded-3xl border border-[#e3e9f4] bg-white shadow-2xl md:inset-x-auto md:bottom-6 md:right-5 md:w-[410px]">
           <div className="relative overflow-hidden border-b border-[#e3e9f4] bg-white px-4 py-3" style={{ backgroundImage: "linear-gradient(#eef1f7 1px,transparent 1px),linear-gradient(90deg,#eef1f7 1px,transparent 1px)", backgroundSize: "22px 22px" }}>
             <span className="pointer-events-none absolute -bottom-16 -right-12 h-40 w-40 rounded-full bg-[#556b2f]/25 blur-2xl" />
             <div className="relative flex items-center gap-3">
