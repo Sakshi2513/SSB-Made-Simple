@@ -7,16 +7,17 @@ import { useAuth } from "@/context/AuthContext";
 import { auth } from "@/lib/firebase";
 
 type Msg = { role: "user" | "assistant"; content: string };
-type Mode = "ask" | "site" | "mentor" | "practice";
+type Mode = "ask" | "site" | "mentor" | "practice" | "check";
 type Chats = Record<Mode, Msg[]>;
 
 const KEY = "sherpa-chats-v1";
-const empty = (): Chats => ({ ask: [], mentor: [], practice: [], site: [] });
+const empty = (): Chats => ({ ask: [], mentor: [], practice: [], check: [], site: [] });
 
 const modes: { id: Mode; label: string; hello: (n: string, d: number | null) => string; ideas: string[] }[] = [
   { id: "ask", label: "SSB doubts", hello: (n) => `${n ? `Hi ${n}!` : "Hi!"} I am Sherpa, your mentor and friend on this climb. Ask me anything about the SSB, big or small. No question is silly here.`, ideas: ["How do I start preparing?", "What are OLQs?", "I feel nervous about SSB"] },
   { id: "mentor", label: "My plan", hello: (n, d) => `${n ? `${n}, ` : ""}${d && d > 0 ? `you have ${d} days to your SSB. Let us use them well.` : "tell me where you are right now and we will plan your next steps together."}`, ideas: ["Make me a 2-week plan", "I got screened out. What now?", "What should I do today?"] },
   { id: "practice", label: "Mock interview", hello: (n) => `Ready for a mock interview${n ? `, ${n}` : ""}? I will play the Interviewing Officer, ask one question at a time, and tell you honestly how you did. Say "start" when you are ready.`, ideas: ["Start", "Ask me about my family", "Ask me about my hobbies"] },
+  { id: "check", label: "Check my answer", hello: (n) => `${n ? `${n}, p` : "P"}aste a TAT or PPDT story, WAT or SRT responses, a Self Description or lecturette points. I will tell you what works, what an assessor may read into it, and what to fix first.`, ideas: ["Check my TAT story", "Check my SRT answers", "Check my Self Description"] },
   { id: "site", label: "Site help", hello: () => "Need help with plans, payments, downloads or finding something? Ask away.", ideas: ["What does the 30-day plan include?", "How do I pay?", "What is your refund policy?"] },
 ];
 
@@ -186,7 +187,7 @@ export default function ChatWidget() {
               </div>
               <form onSubmit={(e) => { e.preventDefault(); send(); }} className="border-t border-[#e3e9f4] p-3">
                 <div className="flex items-center gap-2">
-                  <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="Type your message" aria-label="Your message" className="h-11 flex-1 rounded-full border border-[#cfd9ec] px-4 text-sm text-[#0c2556] outline-none focus:border-[#0c2556]" />
+                  <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} maxLength={2500} rows={1} placeholder="Type your message" aria-label="Your message" className="max-h-32 min-h-11 flex-1 resize-none rounded-3xl border border-[#cfd9ec] px-4 py-3 text-sm leading-5 text-[#0c2556] outline-none focus:border-[#0c2556]" />
                   <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="grid h-11 w-11 place-items-center rounded-full bg-[#ffd43b] text-[#0c2556] transition active:scale-95 disabled:opacity-50"><Send size={18} /></button>
                 </div>
                 <p className="mt-2 text-center text-[11px] text-[#5b6882]">{left !== null ? `${left} messages left today · ` : ""}Sherpa is an AI and can make mistakes.</p>

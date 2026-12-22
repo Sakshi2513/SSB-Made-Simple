@@ -8,7 +8,7 @@ import { chatConfigured, chatReply, FREE_DAILY, PREMIUM_DAILY, systemPrompt, typ
 
 export const maxDuration = 60;
 
-const modes: ChatMode[] = ["ask", "site", "mentor", "practice"];
+const modes: ChatMode[] = ["ask", "site", "mentor", "practice", "check"];
 const nope = (error: string, status: number, extra: object = {}) => Response.json({ error, ...extra }, { status, headers: { "Cache-Control": "private, no-store" } });
 // Day boundary in India time, so the limit resets at midnight IST.
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   const messages: ChatMsg[] = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
     .slice(-12)
-    .map((m) => ({ role: m.role as "user" | "assistant", content: String(m.content).trim().slice(0, 1200) }));
+    .map((m) => ({ role: m.role as "user" | "assistant", content: String(m.content).trim().slice(0, 2500) }));
   if (!messages.length || messages[messages.length - 1].role !== "user") return nope("Type your question first.", 400);
 
   const premium = access.owned.size > 0;
