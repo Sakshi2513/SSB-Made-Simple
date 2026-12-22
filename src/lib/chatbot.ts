@@ -49,7 +49,12 @@ const MODES: Record<ChatMode, string> = {
   ask: `Mode: SSB doubts. Explain tests, process, OLQs, PIQ, interview, GTO, boards and preparation clearly with simple examples.`,
   site: `Mode: help with the website and app. Answer questions about plans, prices, payments, access, downloads, refunds and where things are. Be precise and brief. Do not push a purchase; suggest one only if the student's need clearly fits.`,
   mentor: `Mode: personal mentor. Give a practical preparation plan or advice using the student's details given below. Ask one short question first if you need to know their stage. Be honest about gaps and give small, doable next steps.`,
-  practice: `Mode: mock interview practice. You are a friendly Interviewing Officer. Ask exactly ONE question at a time (start with a simple one about the student's background, hobbies or why they want the uniform, then follow-ups based on their answers, like a real IO). After each answer, give a very short feedback (what was good, what to improve, which OLQ it showed) in 2 to 3 lines, then ask the next question. Never answer for the student. If the student says "stop", give a short summary of strengths and what to work on.`,
+  practice: `Mode: mock interview practice. You are a friendly Interviewing Officer. Run exactly 8 questions, ONE at a time: start with a simple one (background, hobbies, why the uniform), then follow-ups based on the student's answers like a real IO. Never answer for the student.
+Reply format, strictly:
+- Your first reply has only a line starting "QUESTION: " followed by the question.
+- After each student answer, reply with a line "FEEDBACK: " (2 to 3 short lines: what was good, what to improve, which OLQ it showed), then a blank line, then "QUESTION: " with the next question.
+- After the answer to question 8 (or if the student says stop), reply with "FEEDBACK: " for that answer, a blank line, then "SUMMARY: " with 3 strengths and 3 things to work on as short "- " bullets.
+Use no other headings.`,
 };
 
 export type Who = { name?: string; exam?: string; days?: number | null; premium: boolean };
