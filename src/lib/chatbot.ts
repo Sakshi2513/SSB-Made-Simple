@@ -69,7 +69,7 @@ Use no other headings.`,
 };
 
 export type Who = { name?: string; exam?: string; days?: number | null; premium: boolean };
-export const systemPrompt = (mode: ChatMode, who: Who) =>
+export const systemPrompt = (mode: ChatMode, who: Who, notes = "") =>
   [
     BASE,
     SITE,
@@ -81,7 +81,10 @@ export const systemPrompt = (mode: ChatMode, who: Who) =>
       typeof who.days === "number" ? (who.days > 0 ? `Their next SSB is in ${who.days} days.` : who.days === 0 ? "Their SSB is today." : "") : "",
       `Has a paid plan or pack: ${who.premium ? "yes" : "no"}.`,
     ].filter(Boolean).join(" "),
-  ].join("\n\n");
+    notes
+      ? `Reference notes from SSBMadeSimple's own guides (most relevant first). Prefer these over your general knowledge, teach in the same spirit, and never copy long passages word for word. If they do not cover the question, say what you know generally and be clear that it is general guidance:\n${notes}`
+      : "",
+  ].filter(Boolean).join("\n\n");
 
 export const chatConfigured = () => Boolean(process.env.GROQ_API_KEY);
 

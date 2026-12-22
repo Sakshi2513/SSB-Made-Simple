@@ -3,6 +3,7 @@ import { adminDb } from "@/lib/firebaseAdmin";
 import { logError } from "@/lib/errorLog";
 import { limited, tooMany } from "@/lib/rateLimit";
 import { ownedProducts } from "@/lib/premiumAccess";
+import { searchKnowledge } from "@/lib/knowledge";
 import { chatConfigured, chatReply, FREE_DAILY, PREMIUM_DAILY, systemPrompt, type ChatMode, type ChatMsg } from "@/lib/chatbot";
 
 export const maxDuration = 60;
@@ -72,7 +73,15 @@ export async function POST(req: Request) {
 
   let reply: string;
   try {
-    reply = await chatReply(messages, systemPrompt(mode, { ...me, premium }));
+    let notes = "";
+    if (mode !== "site") {
+      try {
+        const users = messages.filter((m) => m.role === "user").slice(-2).map((m) => m.content).join(" ");
+        const hits = await searchKnowledge(users, access.owned, access.admin || access.owned.has("plan-30day"));
+        notes = hits.map((h) => `[${h.title}] ${h.text}`).join("\n---\n");
+      } catch {}
+    }
+    reply = await chatReply(messages, systemPrompt(mode, { ...me, premium }, notes));
   } catch (e) {
     const busy = e instanceof Error && e.message === "BUSY";
     if (!busy) await logError("Mentor chat", e);

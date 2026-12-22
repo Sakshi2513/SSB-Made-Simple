@@ -19,6 +19,7 @@ import PaymentsAdmin from "./PaymentsAdmin";
 import ReportsAdmin from "./ReportsAdmin";
 import DailyAdmin from "./DailyAdmin";
 import GdAdmin from "./GdAdmin";
+import SherpaAdmin from "./SherpaAdmin";
 import BoardsAdmin from "./BoardsAdmin";
 import HealthAdmin from "./HealthAdmin";
 import PiqAdmin from "./PiqAdmin";
@@ -52,6 +53,7 @@ const groups = [
     items: [
       { id: "daily", label: "Daily tasks", Icon: CalendarDays, hint: "What students do each day in the app" },
       { id: "gd", label: "GD topics", Icon: MessagesSquare, hint: "Current topic at each centre" },
+      { id: "sherpa", label: "Sherpa knowledge", Icon: BookOpen, hint: "Guides Sherpa answers from" },
       { id: "boards", label: "Board updates", Icon: RadioTower, hint: "Recent boards, Army, Navy, IAF" },
       { id: "posts", label: "Blog posts", Icon: FileText, hint: "Write and publish posts" },
       { id: "materials", label: "Study guides", Icon: BookOpen, hint: "Free guides" },
@@ -188,6 +190,7 @@ export default function AdminApp() {
         {tab === "overview" && <Overview go={go} />}
         {tab === "daily" && <DailyAdmin />}
         {tab === "gd" && <GdAdmin />}
+        {tab === "sherpa" && <SherpaAdmin />}
         {tab === "boards" && <BoardsAdmin />}
         {tab === "posts" && <ArticleAdmin kind="posts" />}
         {tab === "materials" && <ArticleAdmin kind="materials" />}
