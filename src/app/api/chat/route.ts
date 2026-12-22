@@ -1,19 +1,16 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { logError } from "@/lib/errorLog";
 import { limited, tooMany } from "@/lib/rateLimit";
 import { ownedProducts } from "@/lib/premiumAccess";
 import { searchKnowledge } from "@/lib/knowledge";
 import { piqBrief } from "@/lib/piqBrief";
-import { chatConfigured, chatReply, FREE_DAILY, PREMIUM_DAILY, systemPrompt, type ChatMode, type ChatMsg } from "@/lib/chatbot";
+import { chatConfigured, chatReply, systemPrompt, type ChatMode, type ChatMsg } from "@/lib/chatbot";
+import { blocked, consume, FULL_MSG, limitsOf, loadUsed, meterOf, OFF_MSG, siteStatus } from "@/lib/chatLimits";
 
 export const maxDuration = 60;
 
 const modes: ChatMode[] = ["ask", "site", "mentor", "practice", "check"];
 const nope = (error: string, status: number, extra: object = {}) => Response.json({ error, ...extra }, { status, headers: { "Cache-Control": "private, no-store" } });
-// Day boundary in India time, so the limit resets at midnight IST.
-const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
-
 
 // First name, target exam and days to the next SSB, from the student's own account.
 async function about(uid: string) {
@@ -37,14 +34,16 @@ async function about(uid: string) {
   return { name, exam, days };
 }
 
-// GET: how many questions are left today.
+// GET: what is left today on each meter, plus the student's first name and days to the SSB.
 export async function GET(req: Request) {
   const access = await ownedProducts(req);
   if (access instanceof Response) return access;
-  const cap = access.admin ? 9999 : access.owned.size ? PREMIUM_DAILY : FREE_DAILY;
-  const used = Number((await adminDb().collection("chatUsage").doc(`${access.uid}_${today()}`).get()).data()?.n ?? 0);
+  const premium = access.owned.size > 0;
+  const limits = limitsOf(await loadUsed(access.uid), premium, access.admin);
   const me = await about(access.uid);
-  return Response.json({ left: Math.max(0, cap - used), cap, premium: access.owned.size > 0, name: me.name, days: me.days }, { headers: { "Cache-Control": "private, no-store" } });
+  const piq = (await piqBrief(access.uid)).length > 0;
+  const { status } = await siteStatus();
+  return Response.json({ left: limits.chat.left, cap: limits.chat.cap, limits, premium, name: me.name, days: me.days, piq, status }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 // POST {mode, messages:[{role,content}]}: one reply from the mentor bot.
@@ -58,17 +57,21 @@ export async function POST(req: Request) {
   const mode = modes.includes(body.mode as ChatMode) ? (body.mode as ChatMode) : "ask";
   const messages: ChatMsg[] = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
-    .slice(-12)
+    .slice(mode === "practice" ? -20 : -12)
     .map((m) => ({ role: m.role as "user" | "assistant", content: String(m.content).trim().slice(0, 2500) }));
   if (!messages.length || messages[messages.length - 1].role !== "user") return nope("Type your question first.", 400);
 
   const premium = access.owned.size > 0;
-  const cap = access.admin ? 9999 : premium ? PREMIUM_DAILY : FREE_DAILY;
-  const ref = adminDb().collection("chatUsage").doc(`${access.uid}_${today()}`);
-  const used = Number((await ref.get()).data()?.n ?? 0);
-  if (used >= cap) {
-    return nope(premium ? "You have used today's questions. They come back tomorrow." : `You have used your ${FREE_DAILY} free questions for today. They come back tomorrow, or a paid plan gives you ${PREMIUM_DAILY} a day.`, 429, { left: 0, cap });
+  const used = await loadUsed(access.uid);
+  const meter = meterOf(mode, messages[messages.length - 1].content, messages.length);
+  // The owner's switch and the site-wide daily cap. A student already inside an interview may finish it. Admins are never stopped.
+  if (!access.admin) {
+    const { status } = await siteStatus();
+    if (status === "off") return nope(OFF_MSG, 503, { status });
+    if (status === "full" && meter !== "cont") return nope(FULL_MSG, 429, { status });
   }
+  const stop = access.admin ? null : blocked(meter, limitsOf(used, premium, false), used, premium);
+  if (stop) return nope(stop, 429, { limits: limitsOf(used, premium, access.admin) });
 
   const me = await about(access.uid);
 
@@ -86,10 +89,17 @@ export async function POST(req: Request) {
     const piq = mode === "practice" && body.piq === true ? await piqBrief(access.uid) : "";
     reply = await chatReply(messages, systemPrompt(mode, { ...me, premium }, notes, piq), mode === "practice" ? "low" : "medium");
   } catch (e) {
-    const busy = e instanceof Error && e.message === "BUSY";
+    const why = e instanceof Error ? e.message : "";
+    // Groq's own daily allowance or the monthly Spend Limit: say so plainly instead of "try again in a minute".
+    if (why === "DAILY") return nope(FULL_MSG, 503, { status: "full" });
+    if (why === "SPEND") {
+      await logError("Mentor chat: Groq Spend Limit reached", e);
+      return nope(OFF_MSG, 503, { status: "off" });
+    }
+    const busy = why === "BUSY";
     if (!busy) await logError("Mentor chat", e);
     return nope(busy ? "The mentor is busy right now. Please try again in a minute." : "The mentor could not answer. Please try again.", busy ? 503 : 502);
   }
-  await ref.set({ n: FieldValue.increment(1), uid: access.uid, day: today() }, { merge: true });
-  return Response.json({ reply, left: Math.max(0, cap - used - 1), cap }, { headers: { "Cache-Control": "private, no-store" } });
+  const limits = await consume(access.uid, meter, used, premium, access.admin);
+  return Response.json({ reply, left: limits.chat.left, cap: limits.chat.cap, limits }, { headers: { "Cache-Control": "private, no-store" } });
 }

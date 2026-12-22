@@ -5,8 +5,6 @@ import { siteConfig } from "@/config/site";
 export type ChatMode = "ask" | "site" | "mentor" | "practice" | "check";
 export type ChatMsg = { role: "user" | "assistant"; content: string };
 
-export const FREE_DAILY = 15;
-export const PREMIUM_DAILY = 60;
 
 const shop = builtinProducts
   .filter((p) => p.active)
@@ -107,9 +105,18 @@ export async function chatReply(messages: ChatMsg[], system: string, effort: "lo
       messages: [{ role: "system", content: system }, ...messages],
     }),
   });
-  if (res.status === 429) throw new Error("BUSY");
   if (!res.ok) {
-    console.error("Groq chat error", res.status, (await res.text()).slice(0, 300));
+    const body = await res.text();
+    let code = "", msg = "";
+    try {
+      const e = (JSON.parse(body) as { error?: { code?: string; message?: string } }).error;
+      code = String(e?.code ?? "");
+      msg = String(e?.message ?? "");
+    } catch {}
+    // SPEND: the monthly Spend Limit set in the Groq console. DAILY: Groq's own per-day allowance. BUSY: a short per-minute limit.
+    if (code === "blocked_api_access") throw new Error("SPEND");
+    if (res.status === 429) throw new Error(/per day|\(TPD\)|\(RPD\)/i.test(msg || body) ? "DAILY" : "BUSY");
+    console.error("Groq chat error", res.status, body.slice(0, 300));
     throw new Error("AI_ERROR");
   }
   const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };

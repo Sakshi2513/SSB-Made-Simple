@@ -44,6 +44,15 @@ function Face({ size = 34 }: { size?: number }) {
   );
 }
 
+// What is left today: everyday chat, written-answer checks and mock interviews.
+type Lim = { chat: { left: number; cap: number }; checks: { left: number; cap: number }; interviews: { left: number; cap: number; next?: string } };
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const note = (l: Lim | null, m: Mode) => {
+  if (!l || l.chat.cap >= 9999 || m === "practice") return "";
+  if (m === "check") return `${plural(l.checks.left, "answer check", "answer checks")} left today · `;
+  return `${plural(l.chat.left, "chat message", "chat messages")} left today · `;
+};
+
 export default function ChatWidget() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -52,7 +61,9 @@ export default function ChatWidget() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [left, setLeft] = useState<number | null>(null);
+  const [lim, setLim] = useState<Lim | null>(null);
+  const [noIv, setNoIv] = useState(false);
+  const [status, setStatus] = useState<"on" | "off" | "full">("on");
   const [name, setName] = useState("");
   const [days, setDays] = useState<number | null>(null);
   const [hasPiq, setHasPiq] = useState(false);
@@ -78,8 +89,9 @@ export default function ChatWidget() {
       try {
         const res = await fetch("/api/chat", { headers: { Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` } });
         if (res.ok) {
-          const d = (await res.json()) as { left: number; name?: string; days?: number | null; piq?: boolean };
-          setLeft(d.left);
+          const d = (await res.json()) as { left: number; name?: string; days?: number | null; piq?: boolean; limits?: Lim; status?: "on" | "off" | "full" };
+          setLim(d.limits ?? null);
+          setStatus(d.status ?? "on");
           setName(d.name ?? "");
           setDays(d.days ?? null);
           setHasPiq(Boolean(d.piq));
@@ -102,8 +114,9 @@ export default function ChatWidget() {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` },
         body: JSON.stringify({ mode, messages: next, piq: mode === "practice" && piqRef.current }),
       });
-      const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string; left?: number };
-      if (typeof data.left === "number") setLeft(data.left);
+      const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string; limits?: Lim; status?: "on" | "off" | "full" };
+      if (data.limits) setLim(data.limits);
+      if (data.status) setStatus(data.status);
       if (!res.ok || !data.reply) throw new Error(data.error || "Could not answer. Please try again.");
       save({ ...chats, [mode]: [...next, { role: "assistant", content: data.reply }] });
     } catch (e) {
@@ -140,13 +153,13 @@ export default function ChatWidget() {
                 <p className="text-[11px] font-extrabold tracking-[0.14em] text-[#3b9cff]">YOUR MENTOR AND FRIEND</p>
                 <p className="flex items-center gap-1.5 text-lg font-extrabold leading-tight tracking-wide text-[#0c2556]">SHERPA <span className="h-2 w-2 rounded-full bg-[#3f9142]" aria-label="Online" /></p>
               </div>
-              {list.length > 0 && <button type="button" onClick={() => { save({ ...chats, [mode]: [] }); setAskPiq(false); setError(""); }} aria-label="Start this chat again" title="Start again" className="grid h-8 w-8 place-items-center rounded-full bg-[#eef3fb] text-[#0c2556]"><RotateCcw size={14} /></button>}
+              {list.length > 0 && <button type="button" onClick={() => { save({ ...chats, [mode]: [] }); setAskPiq(false); setNoIv(false); setError(""); }} aria-label="Start this chat again" title="Start again" className="grid h-8 w-8 place-items-center rounded-full bg-[#eef3fb] text-[#0c2556]"><RotateCcw size={14} /></button>}
               <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="grid h-8 w-8 place-items-center rounded-full bg-[#0c2556] text-white"><X size={15} /></button>
             </div>
           </div>
           <div className="flex gap-1.5 overflow-x-auto border-b border-[#e3e9f4] px-3 py-2">
             {modes.map((x) => (
-              <button key={x.id} type="button" onClick={() => { setMode(x.id); setAskPiq(false); setError(""); }} className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-wide ${x.id === mode ? "bg-[#0c2556] text-white" : "bg-[#eef3fb] text-[#2f3b57]"}`}>{x.label.toUpperCase()}</button>
+              <button key={x.id} type="button" onClick={() => { setMode(x.id); setAskPiq(false); setNoIv(false); setError(""); }} className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-wide ${x.id === mode ? "bg-[#0c2556] text-white" : "bg-[#eef3fb] text-[#2f3b57]"}`}>{x.label.toUpperCase()}</button>
             ))}
           </div>
           {!user ? (
@@ -159,6 +172,7 @@ export default function ChatWidget() {
           ) : (
             <>
               <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+                {status !== "on" && <p role="alert" className="rounded-xl bg-[#fff8de] px-3 py-2 text-xs font-bold leading-relaxed text-[#0c2556]">{status === "off" ? "Sherpa is resting for a while. Please try again later." : "Sherpa has reached today's limit. Please try again tomorrow."}</p>}
                 <div className="flex items-end gap-2">
                   <Face size={30} />
                   <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#eef3fb] px-3.5 py-2.5 text-sm leading-relaxed text-[#2f3b57]">{m.hello(name, days)}</div>
@@ -171,9 +185,15 @@ export default function ChatWidget() {
                     <button type="button" onClick={() => { piqRef.current = false; setAskPiq(false); send("Start"); }} className="w-full rounded-full border border-[#cfd9ec] bg-white py-2.5 text-sm font-bold text-[#0c2556]">General questions</button>
                   </div>
                 )}
-                {list.length === 0 && !askPiq && (
+                {mode === "practice" && list.length === 0 && noIv && (
+                  <div className="space-y-2.5 rounded-2xl bg-[#fff8de] p-4">
+                    <p className="text-base font-extrabold text-[#0c2556]">{lim && lim.interviews.cap > 1 ? "That is today's interviews done" : "Your free interview is used"}</p>
+                    <p className="text-sm leading-relaxed text-[#2f3b57]">{lim && lim.interviews.cap > 1 ? "Your mock interviews come back tomorrow." : `Your next free mock interview opens on ${lim?.interviews.next ?? "next week"}. A paid plan or pack gives you 2 a day.`} You can still ask me any doubt, and check your written answers.</p>
+                  </div>
+                )}
+                {list.length === 0 && !askPiq && !noIv && (
                   <div className="flex flex-wrap gap-2 pl-10 pt-1">
-                    {m.ideas.map((i) => <button key={i} type="button" onClick={() => (mode === "practice" && i === "Start" && hasPiq ? setAskPiq(true) : (piqRef.current = false, send(i)))} className="rounded-full border border-[#cfd9ec] bg-white px-3 py-1.5 text-xs font-semibold text-[#0c2556] transition hover:bg-[#eef3fb]">{i}</button>)}
+                    {m.ideas.map((i) => <button key={i} type="button" onClick={() => (mode === "practice" && i === "Start" ? (lim && lim.interviews.left <= 0 ? setNoIv(true) : hasPiq ? setAskPiq(true) : (piqRef.current = false, send(i))) : (piqRef.current = false, send(i)))} className="rounded-full border border-[#cfd9ec] bg-white px-3 py-1.5 text-xs font-semibold text-[#0c2556] transition hover:bg-[#eef3fb]">{i}</button>)}
                   </div>
                 )}
                 {list.map((x, i) =>
@@ -202,7 +222,7 @@ export default function ChatWidget() {
                   <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} maxLength={2500} rows={1} placeholder="Type your message" aria-label="Your message" className="max-h-32 min-h-11 flex-1 resize-none rounded-3xl border border-[#cfd9ec] px-4 py-3 text-sm leading-5 text-[#0c2556] outline-none focus:border-[#0c2556]" />
                   <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="grid h-11 w-11 place-items-center rounded-full bg-[#ffd43b] text-[#0c2556] transition active:scale-95 disabled:opacity-50"><Send size={18} /></button>
                 </div>
-                <p className="mt-2 text-center text-[11px] text-[#5b6882]">{left !== null ? `${left} messages left today · ` : ""}Sherpa is an AI and can make mistakes.</p>
+                <p className="mt-2 text-center text-[11px] text-[#5b6882]">{note(lim, mode)}Sherpa is an AI and can make mistakes.</p>
               </form>
             </>
           )}
