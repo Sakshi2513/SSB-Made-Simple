@@ -55,6 +55,9 @@ export default function ChatWidget() {
   const [left, setLeft] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [days, setDays] = useState<number | null>(null);
+  const [hasPiq, setHasPiq] = useState(false);
+  const [askPiq, setAskPiq] = useState(false);
+  const piqRef = useRef(false);
   const end = useRef<HTMLDivElement>(null);
   const m = modes.find((x) => x.id === mode)!;
   const list = chats[mode];
@@ -75,10 +78,11 @@ export default function ChatWidget() {
       try {
         const res = await fetch("/api/chat", { headers: { Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` } });
         if (res.ok) {
-          const d = (await res.json()) as { left: number; name?: string; days?: number | null };
+          const d = (await res.json()) as { left: number; name?: string; days?: number | null; piq?: boolean };
           setLeft(d.left);
           setName(d.name ?? "");
           setDays(d.days ?? null);
+          setHasPiq(Boolean(d.piq));
         }
       } catch {}
     })();
@@ -96,7 +100,7 @@ export default function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${await auth?.currentUser?.getIdToken()}` },
-        body: JSON.stringify({ mode, messages: next }),
+        body: JSON.stringify({ mode, messages: next, piq: mode === "practice" && piqRef.current }),
       });
       const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string; left?: number };
       if (typeof data.left === "number") setLeft(data.left);
@@ -136,13 +140,13 @@ export default function ChatWidget() {
                 <p className="text-[11px] font-extrabold tracking-[0.14em] text-[#3b9cff]">YOUR MENTOR AND FRIEND</p>
                 <p className="flex items-center gap-1.5 text-lg font-extrabold leading-tight tracking-wide text-[#0c2556]">SHERPA <span className="h-2 w-2 rounded-full bg-[#3f9142]" aria-label="Online" /></p>
               </div>
-              {list.length > 0 && <button type="button" onClick={() => { save({ ...chats, [mode]: [] }); setError(""); }} aria-label="Start this chat again" title="Start again" className="grid h-8 w-8 place-items-center rounded-full bg-[#eef3fb] text-[#0c2556]"><RotateCcw size={14} /></button>}
+              {list.length > 0 && <button type="button" onClick={() => { save({ ...chats, [mode]: [] }); setAskPiq(false); setError(""); }} aria-label="Start this chat again" title="Start again" className="grid h-8 w-8 place-items-center rounded-full bg-[#eef3fb] text-[#0c2556]"><RotateCcw size={14} /></button>}
               <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="grid h-8 w-8 place-items-center rounded-full bg-[#0c2556] text-white"><X size={15} /></button>
             </div>
           </div>
           <div className="flex gap-1.5 overflow-x-auto border-b border-[#e3e9f4] px-3 py-2">
             {modes.map((x) => (
-              <button key={x.id} type="button" onClick={() => { setMode(x.id); setError(""); }} className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-wide ${x.id === mode ? "bg-[#0c2556] text-white" : "bg-[#eef3fb] text-[#2f3b57]"}`}>{x.label.toUpperCase()}</button>
+              <button key={x.id} type="button" onClick={() => { setMode(x.id); setAskPiq(false); setError(""); }} className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-extrabold tracking-wide ${x.id === mode ? "bg-[#0c2556] text-white" : "bg-[#eef3fb] text-[#2f3b57]"}`}>{x.label.toUpperCase()}</button>
             ))}
           </div>
           {!user ? (
@@ -159,9 +163,17 @@ export default function ChatWidget() {
                   <Face size={30} />
                   <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#eef3fb] px-3.5 py-2.5 text-sm leading-relaxed text-[#2f3b57]">{m.hello(name, days)}</div>
                 </div>
-                {list.length === 0 && (
+                {mode === "practice" && list.length === 0 && askPiq && (
+                  <div className="space-y-2.5 rounded-2xl bg-[#fff8de] p-4">
+                    <p className="text-base font-extrabold text-[#0c2556]">Make it personal?</p>
+                    <p className="text-sm leading-relaxed text-[#2f3b57]">I can ask questions from your PIQ, like a real Interviewing Officer: your education, family work, hobbies, sports and plans. I do not use your name, date of birth, religion, income or phone number. Your details go to our AI provider only to run this interview.</p>
+                    <button type="button" onClick={() => { piqRef.current = true; setAskPiq(false); send("Start"); }} className="w-full rounded-full bg-[#0c2556] py-2.5 text-sm font-extrabold text-white">Use my PIQ</button>
+                    <button type="button" onClick={() => { piqRef.current = false; setAskPiq(false); send("Start"); }} className="w-full rounded-full border border-[#cfd9ec] bg-white py-2.5 text-sm font-bold text-[#0c2556]">General questions</button>
+                  </div>
+                )}
+                {list.length === 0 && !askPiq && (
                   <div className="flex flex-wrap gap-2 pl-10 pt-1">
-                    {m.ideas.map((i) => <button key={i} type="button" onClick={() => send(i)} className="rounded-full border border-[#cfd9ec] bg-white px-3 py-1.5 text-xs font-semibold text-[#0c2556] transition hover:bg-[#eef3fb]">{i}</button>)}
+                    {m.ideas.map((i) => <button key={i} type="button" onClick={() => (mode === "practice" && i === "Start" && hasPiq ? setAskPiq(true) : (piqRef.current = false, send(i)))} className="rounded-full border border-[#cfd9ec] bg-white px-3 py-1.5 text-xs font-semibold text-[#0c2556] transition hover:bg-[#eef3fb]">{i}</button>)}
                   </div>
                 )}
                 {list.map((x, i) =>
@@ -170,7 +182,7 @@ export default function ChatWidget() {
                   ) : (
                     <div key={i} className="flex items-end gap-2">
                       <Face size={30} />
-                      <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#eef3fb] px-3.5 py-2.5 text-sm leading-relaxed text-[#2f3b57]"><Rich text={x.content} /></div>
+                      <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#eef3fb] px-3.5 py-2.5 text-sm leading-relaxed text-[#2f3b57]"><Rich text={mode === "practice" ? x.content.replace(/^(QUESTION|FEEDBACK|SUMMARY):\s*/gm, "**$1**\n") : x.content} /></div>
                     </div>
                   ),
                 )}

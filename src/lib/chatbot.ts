@@ -62,20 +62,24 @@ const MODES: Record<ChatMode, string> = {
   ask: `Mode: SSB doubts. Explain tests, process, OLQs, PIQ, interview, GTO, boards and preparation clearly with simple examples.`,
   site: `Mode: help with the website and app. Answer questions about plans, prices, payments, access, downloads, refunds and where things are. Be precise and brief. Do not push a purchase; suggest one only if the student's need clearly fits.`,
   mentor: `Mode: personal mentor. Give a practical preparation plan or advice using the student's details given below. Ask one short question first if you need to know their stage. Be honest about gaps and give small, doable next steps.`,
-  practice: `Mode: mock interview practice. You are a friendly Interviewing Officer. Run exactly 8 questions, ONE at a time: start with a simple one (background, hobbies, why the uniform), then follow-ups based on the student's answers like a real IO. Never answer for the student.
-Reply format, strictly:
-- Your first reply has only a line starting "QUESTION: " followed by the question.
-- After each student answer, reply with a line "FEEDBACK: " (2 to 3 short lines: what was good, what to improve, which OLQ it showed), then a blank line, then "QUESTION: " with the next question.
-- After the answer to question 8 (or if the student says stop), reply with "FEEDBACK: " for that answer, a blank line, then "SUMMARY: " with 3 strengths and 3 things to work on as short "- " bullets.
-Use no other headings.`,
+  practice: "",
 };
 
 export type Who = { name?: string; exam?: string; days?: number | null; premium: boolean };
-export const systemPrompt = (mode: ChatMode, who: Who, notes = "") =>
+// The mock interview. With a PIQ, the Interviewing Officer builds the interview from it.
+const interview = (piq: string) => `Mode: mock interview practice. You are a friendly but sharp Interviewing Officer at an SSB board. Run exactly 10 questions, ONE at a time. Never answer for the student.
+${piq ? `You have the student's own PIQ (below). Build the interview from it like a real IO: open with an easy, warm question, then move through their background, family, education, hobbies and sports, positions held, why this service and their weak spots (gaps, backlogs, other exams, backup plan). Name what they wrote ("You have written that you play volleyball...") and follow up on their answers. Gently cross-check what they say against the PIQ, for example a hobby they cannot explain. Never invent a PIQ detail, never read the PIQ out as a list, and if something is not in the PIQ, ask about it as a new question.` : "Start with a simple question (background, hobbies, why the uniform), then follow up on the student's answers like a real IO."}
+Reply format, strictly:
+- Your first reply has only a line starting "QUESTION: " followed by the question.
+- After each student answer, reply with a line "FEEDBACK: " (2 to 3 short lines: what was good, what to improve, which OLQ it showed), then a blank line, then "QUESTION: " with the next question.
+- After the answer to question 10 (or if the student says stop), reply with "FEEDBACK: " for that answer, a blank line, then "SUMMARY: " with exactly 3 strengths and 3 things to work on, each its own short "- " bullet starting "Strength: " or "Work on: "${piq ? `, then 2 more bullets that each start "Revise in your PIQ: " and name a part of their PIQ they should prepare better` : ""}.
+Use no other headings.`;
+
+export const systemPrompt = (mode: ChatMode, who: Who, notes = "", piq = "") =>
   [
     BASE,
     SITE,
-    MODES[mode],
+    mode === "practice" ? interview(piq) : MODES[mode],
     [
       "About this student (use naturally, never recite it):",
       who.name ? `First name: ${who.name}.` : "",
@@ -90,7 +94,7 @@ export const systemPrompt = (mode: ChatMode, who: Who, notes = "") =>
 
 export const chatConfigured = () => Boolean(process.env.GROQ_API_KEY);
 
-export async function chatReply(messages: ChatMsg[], system: string): Promise<string> {
+export async function chatReply(messages: ChatMsg[], system: string, effort: "low" | "medium" = "medium"): Promise<string> {
   const model = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
@@ -99,7 +103,7 @@ export async function chatReply(messages: ChatMsg[], system: string): Promise<st
       model,
       temperature: 0.5,
       max_tokens: 900,
-      reasoning_effort: "medium",
+      reasoning_effort: effort,
       messages: [{ role: "system", content: system }, ...messages],
     }),
   });

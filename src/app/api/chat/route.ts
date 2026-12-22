@@ -4,6 +4,7 @@ import { logError } from "@/lib/errorLog";
 import { limited, tooMany } from "@/lib/rateLimit";
 import { ownedProducts } from "@/lib/premiumAccess";
 import { searchKnowledge } from "@/lib/knowledge";
+import { piqBrief } from "@/lib/piqBrief";
 import { chatConfigured, chatReply, FREE_DAILY, PREMIUM_DAILY, systemPrompt, type ChatMode, type ChatMsg } from "@/lib/chatbot";
 
 export const maxDuration = 60;
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
   if (access instanceof Response) return access;
   if (tooMany(`chat:${access.uid}`, 8)) return limited();
 
-  const body = (await req.json().catch(() => ({}))) as { mode?: string; messages?: { role?: string; content?: unknown }[] };
+  const body = (await req.json().catch(() => ({}))) as { mode?: string; messages?: { role?: string; content?: unknown }[]; piq?: boolean };
   const mode = modes.includes(body.mode as ChatMode) ? (body.mode as ChatMode) : "ask";
   const messages: ChatMsg[] = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
@@ -74,14 +75,16 @@ export async function POST(req: Request) {
   let reply: string;
   try {
     let notes = "";
-    if (mode !== "site") {
+    if (mode !== "site" && mode !== "practice") {
       try {
         const users = messages.filter((m) => m.role === "user").slice(-2).map((m) => m.content).join(" ");
         const hits = await searchKnowledge(users, access.owned, access.admin || access.owned.has("plan-30day"));
         notes = hits.map((h) => `[${h.title}] ${h.text}`).join("\n---\n");
       } catch {}
     }
-    reply = await chatReply(messages, systemPrompt(mode, { ...me, premium }, notes));
+    // The PIQ is read here, from the student's own account, and only when they chose it for this interview.
+    const piq = mode === "practice" && body.piq === true ? await piqBrief(access.uid) : "";
+    reply = await chatReply(messages, systemPrompt(mode, { ...me, premium }, notes, piq), mode === "practice" ? "low" : "medium");
   } catch (e) {
     const busy = e instanceof Error && e.message === "BUSY";
     if (!busy) await logError("Mentor chat", e);
