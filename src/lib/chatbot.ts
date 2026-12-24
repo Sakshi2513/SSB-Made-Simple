@@ -73,7 +73,7 @@ Reply format, strictly:
 - After the answer to question 10 (or if the student says stop), reply with "FEEDBACK: " for that answer, a blank line, then "SUMMARY: " with exactly 3 strengths and 3 things to work on, each its own short "- " bullet starting "Strength: " or "Work on: "${piq ? `, then 2 more bullets that each start "Revise in your PIQ: " and name a part of their PIQ they should prepare better` : ""}.
 Use no other headings.`;
 
-export const systemPrompt = (mode: ChatMode, who: Who, notes = "", piq = "") =>
+export const systemPrompt = (mode: ChatMode, who: Who, notes = "", piq = "", memory = "") =>
   [
     BASE,
     SITE,
@@ -85,6 +85,7 @@ export const systemPrompt = (mode: ChatMode, who: Who, notes = "", piq = "") =>
       typeof who.days === "number" ? (who.days > 0 ? `Their next SSB is in ${who.days} days.` : who.days === 0 ? "Their SSB is today." : "") : "",
       `Has a paid plan or pack: ${who.premium ? "yes" : "no"}.`,
     ].filter(Boolean).join(" "),
+    memory,
     notes
       ? `Reference notes from SSBMadeSimple's own guides (most relevant first). Prefer these over your general knowledge, teach in the same spirit, and never copy long passages word for word. If they do not cover the question, say what you know generally and be clear that it is general guidance:\n${notes}`
       : "",

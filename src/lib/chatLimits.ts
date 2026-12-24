@@ -24,7 +24,7 @@ export type Limits = {
   checks: { left: number; cap: number };
   interviews: { left: number; cap: number; next?: string };
 };
-type Used = { n: number; ck: number; iv: number; ic: number; last: number | null };
+export type Used = { n: number; ck: number; iv: number; ic: number; last: number | null };
 
 // Day boundary in India time, so the daily numbers reset at midnight IST.
 export const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
